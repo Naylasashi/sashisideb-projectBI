@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowLeftRight,
   CalendarDays,
@@ -210,11 +210,33 @@ export function Layout({
 }) {
   const { state, month, months, setMonth } = useStore();
   const [open, setOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(min-width: 1024px)").matches,
+  );
   const current = NAV.find((n) => n.id === page) ?? NAV[0];
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1024px)");
+    const handleChange = () => {
+      setIsDesktop(media.matches);
+      if (media.matches) setOpen(false);
+    };
+    handleChange();
+    media.addEventListener("change", handleChange);
+    return () => media.removeEventListener("change", handleChange);
+  }, []);
 
   return (
     <div className="min-h-screen">
-      <aside className="sidebar-zine fixed inset-y-0 left-0 z-40 hidden w-64 flex-col lg:flex">
+      <aside
+        className={cn(
+          "sidebar-zine fixed inset-y-0 left-0 z-40 w-64 flex-col",
+          collapsed ? "hidden" : "hidden lg:flex",
+        )}
+      >
         <SidebarContent page={page} onNavigate={onNavigate} onWelcome={onWelcome} />
       </aside>
 
@@ -235,15 +257,36 @@ export function Layout({
         </div>
       )}
 
-      <div className="lg:pl-64">
+      <div className={cn("transition-[padding] duration-300", collapsed ? "lg:pl-0" : "lg:pl-64")}>
         <header className="header-zine sticky top-0 z-30 backdrop-blur-sm">
           <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
-              onClick={() => setOpen(true)}
-              className="btn-zine grid h-9 w-9 shrink-0 place-items-center bg-bone-50 text-ink-900 lg:hidden"
-              aria-label="Buka menu"
+              onClick={() => {
+                if (isDesktop) setCollapsed((value) => !value);
+                else setOpen(true);
+              }}
+              className="btn-zine grid h-9 w-9 shrink-0 place-items-center bg-bone-50 text-ink-900"
+              aria-label={
+                isDesktop
+                  ? collapsed
+                    ? "Buka menu"
+                    : "Tutup menu"
+                  : "Buka menu"
+              }
+              aria-expanded={isDesktop ? !collapsed : open}
+              title={
+                isDesktop
+                  ? collapsed
+                    ? "Buka menu"
+                    : "Tutup menu"
+                  : "Buka menu"
+              }
             >
-              <Menu className="h-4 w-4" />
+              {isDesktop && !collapsed ? (
+                <X className="h-4 w-4" />
+              ) : (
+                <Menu className="h-4 w-4" />
+              )}
             </button>
 
             <div className="min-w-0 flex-1">
