@@ -335,7 +335,7 @@ export function StatCard({
         <div className="pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full bg-burnt-500/30 blur-2xl" />
       )}
       <div className="relative flex items-start justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 [container-type:inline-size]">
           <p
             className={cn(
               "text-[10px] font-semibold uppercase tracking-[0.14em]",
@@ -344,7 +344,9 @@ export function StatCard({
           >
             {label}
           </p>
-          <p className="num font-editorial mt-2 truncate text-xl font-bold sm:text-2xl">{value}</p>
+          <p className="num font-editorial mt-2 whitespace-nowrap text-[clamp(1rem,13cqi,1.5rem)] font-bold leading-tight">
+            {value}
+          </p>
           {sub && (
             <p
               className={cn(
