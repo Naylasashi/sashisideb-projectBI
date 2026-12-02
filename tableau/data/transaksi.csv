@@ -1,0 +1,101 @@
+Tanggal,Tipe,Kategori,Metode,Keterangan,Nominal,Arus,Akun,Jenis,ArusHarian,SaldoAkun,SaldoTotal,Bulan,BulanLabel,SumberData
+2026-09-03,Keluar,Konsumsi,Qriss Gopay,Makan siang,20000,Pengeluaran,GoPay,Kebutuhan,-20000,0,171937,2026-09,Sep 2026,
+2026-09-05,Masuk,Uang Jajan,Cash Mandiri,Uang jajan orang tua,600000,Pemasukan,Bank Mandiri,,600000,170734,171937,2026-09,Sep 2026,
+2026-09-06,Keluar,Sekolah,TF Bank Mandiri,Biaya sekolah,200000,Pengeluaran,Bank Mandiri,Kebutuhan,-200000,170734,171937,2026-09,Sep 2026,
+2026-09-09,Keluar,Internet,Qriss Gopay,Kuota bulanan,50000,Pengeluaran,GoPay,Kebutuhan,-50000,0,171937,2026-09,Sep 2026,
+2026-09-12,Keluar,Tugas,Qriss Gopay,Cetak tugas,30000,Pengeluaran,GoPay,Kebutuhan,-30000,0,171937,2026-09,Sep 2026,
+2026-09-15,Keluar,Konsumsi,GoPay,Belanja bulanan,100000,Pengeluaran,GoPay,Kebutuhan,-100000,0,171937,2026-09,Sep 2026,
+2026-09-18,Keluar,Sekolah,TF Bank Mandiri,Buku dan alat tulis,120000,Pengeluaran,Bank Mandiri,Kebutuhan,-120000,170734,171937,2026-09,Sep 2026,
+2026-09-20,Masuk,Uang Jajan,Cash Mandiri,Setor tunai,400000,Pemasukan,Bank Mandiri,,400000,170734,171937,2026-09,Sep 2026,
+2026-09-21,Keluar,Olahraga,GoPay,Langganan gym,50000,Pengeluaran,GoPay,Keinginan,-50000,0,171937,2026-09,Sep 2026,
+2026-09-24,Keluar,Hiburan,Qriss Gopay,Nonton,40000,Pengeluaran,GoPay,Keinginan,-40000,0,171937,2026-09,Sep 2026,
+2026-09-27,Keluar,Konsumsi,Qriss Gopay,Jajan,80000,Pengeluaran,GoPay,Kebutuhan,-80000,0,171937,2026-09,Sep 2026,
+2026-09-30,Keluar,Admin Bank,TF Bank Mandiri,Administrasi rekening,30000,Pengeluaran,Bank Mandiri,Kebutuhan,-30000,170734,171937,2026-09,Sep 2026,
+2026-10-02,Keluar,Konsumsi,Qriss Gopay,Makan di Pakdeh,16000,Pengeluaran,GoPay,Kebutuhan,-16000,-16000,155937,2026-10,Okt 2026,Asli
+2026-10-03,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke GoPay pribadi,50000,Transfer Internal,Bank Mandiri,,0,120734,105937,2026-10,Okt 2026,Asli
+2026-10-03,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),50000,Transfer Internal,GoPay,,0,34000,155937,2026-10,Okt 2026,Asli
+2026-10-03,Keluar,Admin Bank,TF Bank Mandiri,Biaya administrasi kartu debit,4000,Pengeluaran,Bank Mandiri,Kebutuhan,-4000,116734,151937,2026-10,Okt 2026,Asli
+2026-10-04,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),15000,Transfer Internal,GoPay,,0,49000,166937,2026-10,Okt 2026,Asli
+2026-10-04,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke GoPay pribadi,15000,Transfer Internal,Bank Mandiri,,0,101734,151937,2026-10,Okt 2026,Asli
+2026-10-05,Masuk,Uang Jajan,Cash Mandiri,Setor tunai ke bank,547000,Pemasukan,Bank Mandiri,,547000,648734,698937,2026-10,Okt 2026,Asli
+2026-10-05,Keluar,Konsumsi,Qriss Gopay,Makan di Pakdeh,19000,Pengeluaran,GoPay,Kebutuhan,-19000,30000,679937,2026-10,Okt 2026,Asli
+2026-10-05,Masuk,Penggantian,Qriss Gopay,Dibayar uang nasi makan di Pakdeh,3000,Pemasukan,GoPay,,3000,33000,682937,2026-10,Okt 2026,Asli
+2026-10-06,Keluar,Konsumsi,TF Bank Mandiri,Makan di Pakdeh,32000,Pengeluaran,Bank Mandiri,Kebutuhan,-32000,616734,650937,2026-10,Okt 2026,Asli
+2026-10-06,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke GoPay pribadi,39000,Transfer Internal,Bank Mandiri,,0,577734,611937,2026-10,Okt 2026,Asli
+2026-10-06,Keluar,Konsumsi,Qriss Gopay,Makan di Toleransi,22000,Pengeluaran,GoPay,Kebutuhan,-22000,11000,589937,2026-10,Okt 2026,Asli
+2026-10-06,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),50000,Transfer Internal,GoPay,,0,61000,639937,2026-10,Okt 2026,Asli
+2026-10-07,Keluar,Konsumsi,Qriss Gopay,Makan di Warjon,18000,Pengeluaran,GoPay,Kebutuhan,-18000,43000,621937,2026-10,Okt 2026,Asli
+2026-10-07,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),32000,Transfer Internal,GoPay,,0,75000,653937,2026-10,Okt 2026,Asli
+2026-10-08,Keluar,Konsumsi,TF Bank Mandiri,Makan di Warkop Ibink,52000,Pengeluaran,Bank Mandiri,Kebutuhan,-52000,525734,601937,2026-10,Okt 2026,Asli
+2026-10-08,Keluar,Konsumsi,Qriss Gopay,Makan di Kopken,24000,Pengeluaran,GoPay,Kebutuhan,-24000,51000,577937,2026-10,Okt 2026,Asli
+2026-10-08,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke GoPay pribadi,32000,Transfer Internal,Bank Mandiri,,0,493734,545937,2026-10,Okt 2026,Asli
+2026-10-10,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),40000,Transfer Internal,GoPay,,0,91000,585937,2026-10,Okt 2026,Asli
+2026-10-11,Masuk,Transfer Internal,SeaBank,Transfer masuk dari Mandiri (rincian saldo),50000,Transfer Internal,SeaBank,,0,51203,635937,2026-10,Okt 2026,Asli
+2026-10-11,Keluar,Hiburan,TF Bank Mandiri,Beli Sunscreen,27379,Pengeluaran,Bank Mandiri,Keinginan,-27379,466355,608558,2026-10,Okt 2026,Asli
+2026-10-13,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),23000,Transfer Internal,GoPay,,0,114000,631558,2026-10,Okt 2026,Asli
+2026-10-13,Masuk,Transfer Internal,SeaBank,Transfer masuk dari Mandiri (rincian saldo),20000,Transfer Internal,SeaBank,,0,71203,651558,2026-10,Okt 2026,Asli
+2026-10-13,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke Gopay pribadi,8000,Transfer Internal,Bank Mandiri,,0,458355,643558,2026-10,Okt 2026,Asli
+2026-10-13,Keluar,Hiburan,Qriss Gopay,Transfer uang parkir dan patungan billiard,8000,Pengeluaran,GoPay,Keinginan,-8000,106000,635558,2026-10,Okt 2026,Asli
+2026-10-13,Keluar,Konsumsi,TF Bank Mandiri,Makan di Warjon,12850,Pengeluaran,Bank Mandiri,Kebutuhan,-12850,445505,622708,2026-10,Okt 2026,Asli
+2026-10-15,Keluar,Olahraga,TF Bank Seabank,Main badminton,13000,Pengeluaran,SeaBank,Keinginan,-13000,58203,609708,2026-10,Okt 2026,Asli
+2026-10-16,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),100000,Transfer Internal,GoPay,,0,206000,709708,2026-10,Okt 2026,Asli
+2026-10-16,Masuk,Transfer Internal,SeaBank,Transfer masuk dari Mandiri (rincian saldo),62000,Transfer Internal,SeaBank,,0,120203,771708,2026-10,Okt 2026,Asli
+2026-10-16,Masuk,Transfer Internal,SeaBank,Transfer masuk dari Mandiri (rincian saldo),21000,Transfer Internal,SeaBank,,0,141203,792708,2026-10,Okt 2026,Asli
+2026-10-16,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke Gopay pribadi,100000,Transfer Internal,Bank Mandiri,,0,345505,692708,2026-10,Okt 2026,Asli
+2026-10-16,Keluar,Hiburan,TF Bank Seabank,Beli tiket PO Laut Bercerita,40000,Pengeluaran,SeaBank,Keinginan,-40000,101203,652708,2026-10,Okt 2026,Asli
+2026-10-16,Keluar,Konsumsi,Qriss Gopay,Makan di Kopken,19500,Pengeluaran,GoPay,Kebutuhan,-19500,186500,633208,2026-10,Okt 2026,Asli
+2026-10-16,Masuk,Uang Jajan,Cash Mandiri,Setor tunai ke bank,100000,Pemasukan,Bank Mandiri,,100000,445505,733208,2026-10,Okt 2026,Asli
+2026-10-17,Keluar,Internet,TF Bank Mandiri,Bayar uang WiFi,171236,Pengeluaran,Bank Mandiri,Kebutuhan,-171236,274269,561972,2026-10,Okt 2026,Asli
+2026-10-19,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),110300,Transfer Internal,GoPay,,0,296800,672272,2026-10,Okt 2026,Asli
+2026-10-19,Keluar,Internet,Qriss Gopay,Beli kuota,10800,Pengeluaran,GoPay,Kebutuhan,-10800,286000,661472,2026-10,Okt 2026,Asli
+2026-10-20,Keluar,Lain-lain,TF Bank Seabank,Uang parkir,4000,Pengeluaran,SeaBank,Keinginan,-4000,97203,657472,2026-10,Okt 2026,Asli
+2026-10-20,Keluar,Konsumsi,TF Bank Seabank,Beli corndog,30000,Pengeluaran,SeaBank,Kebutuhan,-30000,67203,627472,2026-10,Okt 2026,Asli
+2026-10-20,Keluar,Konsumsi,TF Bank Seabank,Ngopi di Kopken,14500,Pengeluaran,SeaBank,Kebutuhan,-14500,52703,612972,2026-10,Okt 2026,Asli
+2026-10-20,Keluar,Tugas,TF Bank Seabank,Patungan VM tugas CC,15000,Pengeluaran,SeaBank,Kebutuhan,-15000,37703,597972,2026-10,Okt 2026,Asli
+2026-10-21,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),605179,Transfer Internal,GoPay,,0,891179,1203151,2026-10,Okt 2026,Asli
+2026-10-21,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke GoPay pribadi,607000,Transfer Internal,Bank Mandiri,,0,-332731,596151,2026-10,Okt 2026,Asli
+2026-10-21,Keluar,Dana Titipan,Qriss Gopay,Transfer uang ke Mbak Sera,400000,Dana Titipan,GoPay,,0,491179,196151,2026-10,Okt 2026,Asli
+2026-10-21,Masuk,Dana Titipan,Cash Mandiri,Setor tunai - uang titipan Mbak Sera,400000,Dana Titipan,Bank Mandiri,,0,67269,596151,2026-10,Okt 2026,Asli
+2026-10-21,Masuk,Uang Jajan,Cash Mandiri,Setor tunai - uang jajan,200000,Pemasukan,Bank Mandiri,,200000,267269,796151,2026-10,Okt 2026,Asli
+2026-10-21,Masuk,Transfer Internal,SeaBank,Transfer masuk dari Mandiri (rincian saldo),140000,Transfer Internal,SeaBank,,0,177703,936151,2026-10,Okt 2026,Asli
+2026-10-21,Keluar,Konsumsi,Qriss Gopay,Makan soto,23000,Pengeluaran,GoPay,Kebutuhan,-23000,468179,913151,2026-10,Okt 2026,Asli
+2026-10-22,Keluar,Tugas,Qriss Gopay,Patungan print laporan tugas CC,18000,Pengeluaran,GoPay,Kebutuhan,-18000,450179,895151,2026-10,Okt 2026,Asli
+2026-10-23,Keluar,Konsumsi,Qriss Gopay,Makan batagor + nasi padang,18000,Pengeluaran,GoPay,Kebutuhan,-18000,432179,877151,2026-10,Okt 2026,Asli
+2026-10-24,Keluar,Konsumsi,Qriss Gopay,Beli Kopi Jago,6000,Pengeluaran,GoPay,Kebutuhan,-6000,426179,871151,2026-10,Okt 2026,Asli
+2026-10-25,Keluar,Sekolah,TF Bank Seabank,Bayar formulir Naya,105500,Pengeluaran,SeaBank,Kebutuhan,-105500,72203,765651,2026-10,Okt 2026,Asli
+2026-10-25,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),100000,Transfer Internal,GoPay,,0,526179,865651,2026-10,Okt 2026,Asli
+2026-10-25,Masuk,Transfer Internal,SeaBank,Transfer masuk dari Mandiri (rincian saldo),100000,Transfer Internal,SeaBank,,0,172203,965651,2026-10,Okt 2026,Asli
+2026-10-25,Keluar,Olahraga,TF Bank Seabank,Yoga di rumah Nara,10000,Pengeluaran,SeaBank,Keinginan,-10000,162203,955651,2026-10,Okt 2026,Asli
+2026-10-26,Keluar,Hiburan,TF Bank Seabank,Lunasi uang konser,125000,Pengeluaran,SeaBank,Keinginan,-125000,37203,830651,2026-10,Okt 2026,Asli
+2026-10-27,Keluar,Konsumsi,Qriss Gopay,Ngopi di Cemara,8000,Pengeluaran,GoPay,Kebutuhan,-8000,518179,822651,2026-10,Okt 2026,Asli
+2026-10-27,Keluar,Hiburan,Qriss Gopay,Bayar tiket konser,40000,Pengeluaran,GoPay,Keinginan,-40000,478179,782651,2026-10,Okt 2026,Asli
+2026-10-27,Masuk,Uang Jajan,Cash Mandiri,Setor tunai ke bank,150000,Pemasukan,Bank Mandiri,,150000,417269,932651,2026-10,Okt 2026,Asli
+2026-10-27,Keluar,Transfer Internal,TF Bank Mandiri,Transfer ke GoPay pribadi,150000,Transfer Internal,Bank Mandiri,,0,267269,782651,2026-10,Okt 2026,Asli
+2026-10-27,Masuk,Transfer Internal,GoPay,Transfer masuk dari Mandiri (rincian saldo),150000,Transfer Internal,GoPay,,0,628179,932651,2026-10,Okt 2026,Asli
+2026-10-28,Keluar,Konsumsi,Qriss Gopay,Makan dan uang parkir,7000,Pengeluaran,GoPay,Kebutuhan,-7000,621179,925651,2026-10,Okt 2026,Asli
+2026-10-29,Keluar,Internet,Qriss Gopay,Beli pulsa Naya,11845,Pengeluaran,GoPay,Kebutuhan,-11845,609334,913806,2026-10,Okt 2026,Asli
+2026-10-30,Keluar,Konsumsi,Qriss Gopay,Jajan di Superindo,12390,Pengeluaran,GoPay,Kebutuhan,-12390,596944,901416,2026-10,Okt 2026,Asli
+2026-10-30,Keluar,Internet,Qriss Gopay,Beli kuota,9000,Pengeluaran,GoPay,Kebutuhan,-9000,587944,892416,2026-10,Okt 2026,Asli
+2026-10-31,Keluar,Admin Bank,TF Bank Mandiri,Administrasi rekening,13000,Pengeluaran,Bank Mandiri,Kebutuhan,-13000,254269,879416,2026-10,Okt 2026,Asli
+2026-10-31,Masuk,Penyesuaian Rekonsiliasi,Cash Mandiri,Selisih rekonsiliasi - dana masuk belum tercatat,65000,Penyesuaian Rekonsiliasi,Bank Mandiri,,0,319269,944416,2026-10,Okt 2026,Asli
+2026-10-31,Keluar,Penyesuaian Rekonsiliasi,TF Bank Mandiri,Selisih rekonsiliasi - pengeluaran belum tercatat,35000,Penyesuaian Rekonsiliasi,Bank Mandiri,,0,284269,909416,2026-10,Okt 2026,Asli
+2026-10-31,Keluar,Penyesuaian Rekonsiliasi,Qriss Gopay,Selisih rekonsiliasi - pengeluaran GoPay belum tercatat,130000,Penyesuaian Rekonsiliasi,GoPay,,0,457944,779416,2026-10,Okt 2026,Asli
+2026-10-31,Masuk,Penyesuaian Rekonsiliasi,SeaBank,Selisih rekonsiliasi - kemungkinan bunga bank,97,Penyesuaian Rekonsiliasi,SeaBank,,0,37300,779513,2026-10,Okt 2026,Asli
+2026-10-31,Keluar,Penyesuaian Rekonsiliasi,TF Bank Seabank,Selisih rekonsiliasi - pengeluaran SeaBank belum tercatat,37300,Penyesuaian Rekonsiliasi,SeaBank,,0,0,742213,2026-10,Okt 2026,Asli
+2026-10-31,Keluar,Penyesuaian Rekonsiliasi,GoPay,Penyesuaian saldo GoPay - sisa Rp357.944 dialihkan ke tabungan,357944,Penyesuaian Rekonsiliasi,GoPay,,0,100000,384269,2026-10,Okt 2026,Asli
+2026-10-31,Keluar,Penyesuaian Rekonsiliasi,TF Bank Mandiri,Penyesuaian saldo Mandiri - koreksi nominal pemasukan/pengeluaran,196514,Penyesuaian Rekonsiliasi,Bank Mandiri,,0,87755,187755,2026-10,Okt 2026,Asli
+2026-11-03,Keluar,Konsumsi,Qriss Gopay,Makan siang,18000,Pengeluaran,GoPay,Kebutuhan,-18000,82000,169755,2026-11,Nov 2026,
+2026-11-05,Masuk,Uang Jajan,Cash Mandiri,Uang jajan orang tua,550000,Pemasukan,Bank Mandiri,,550000,637755,719755,2026-11,Nov 2026,
+2026-11-06,Keluar,Sekolah,TF Bank Mandiri,Biaya sekolah,250000,Pengeluaran,Bank Mandiri,Kebutuhan,-250000,387755,469755,2026-11,Nov 2026,
+2026-11-08,Keluar,Internet,Qriss Gopay,Kuota bulanan,50000,Pengeluaran,GoPay,Kebutuhan,-50000,32000,419755,2026-11,Nov 2026,
+2026-11-10,Keluar,Tugas,Qriss Gopay,Cetak tugas,35000,Pengeluaran,GoPay,Kebutuhan,-35000,-3000,384755,2026-11,Nov 2026,
+2026-11-12,Keluar,Konsumsi,Qriss Gopay,Belanja bulanan,125000,Pengeluaran,GoPay,Kebutuhan,-125000,-128000,259755,2026-11,Nov 2026,
+2026-11-14,Keluar,Sekolah,TF Bank Mandiri,Buku dan alat tulis,150000,Pengeluaran,Bank Mandiri,Kebutuhan,-150000,237755,109755,2026-11,Nov 2026,
+2026-11-15,Keluar,Olahraga,GoPay,Langganan gym,75000,Pengeluaran,GoPay,Keinginan,-75000,-203000,34755,2026-11,Nov 2026,
+2026-11-16,Masuk,Uang Jajan,Cash Mandiri,Setor tunai,100000,Pemasukan,Bank Mandiri,,100000,337755,134755,2026-11,Nov 2026,
+2026-11-18,Keluar,Hiburan,Qriss Gopay,Nonton,60000,Pengeluaran,GoPay,Keinginan,-60000,-263000,74755,2026-11,Nov 2026,
+2026-11-21,Masuk,Uang Jajan,Cash Mandiri,Uang jajan akhir bulan,350000,Pemasukan,Bank Mandiri,,350000,687755,424755,2026-11,Nov 2026,
+2026-11-22,Keluar,Konsumsi,GoPay,Makan di luar,59000,Pengeluaran,GoPay,Kebutuhan,-59000,-322000,365755,2026-11,Nov 2026,
+2026-11-25,Keluar,Lain-lain,TF Bank Mandiri,Lain-lain,40000,Pengeluaran,Bank Mandiri,Keinginan,-40000,647755,325755,2026-11,Nov 2026,
+2026-11-28,Keluar,Konsumsi,Qriss Gopay,Jajan,85000,Pengeluaran,GoPay,Kebutuhan,-85000,-407000,240755,2026-11,Nov 2026,
+2026-11-30,Keluar,Admin Bank,TF Bank Mandiri,Administrasi rekening,13000,Pengeluaran,Bank Mandiri,Kebutuhan,-13000,634755,227755,2026-11,Nov 2026,

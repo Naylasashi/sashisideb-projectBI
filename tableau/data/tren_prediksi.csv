@@ -1,0 +1,6 @@
+Bulan,Label,Nilai,Jenis,Urutan,Teks
+2026-09-01,Sep 2026,720000,Aktual,1,
+2026-10-01,Okt 2026,960000,Aktual,2,
+2026-11-01,Nov 2026,960000,Aktual,3,
+2026-12-01,Des 2026 (prediksi MA3),880000,Prediksi,4,"TURUN Rp80.000 (8,33%) dibanding Nov 2026"
+2026-12-01,Des 2026 (prediksi regresi),1120000,Prediksi Regresi,5,"NAIK Rp160.000 (16,67%) dibanding Nov 2026"

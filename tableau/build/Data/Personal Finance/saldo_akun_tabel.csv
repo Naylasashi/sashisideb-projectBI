@@ -1,0 +1,16 @@
+Akun,Metrik,Nilai,Status,UrutanAkun,UrutanMetrik
+Bank Mandiri,Saldo Awal,170734,Cocok,1,1
+Bank Mandiri,Masuk,1462000,Cocok,1,2
+Bank Mandiri,Keluar,1544979,Cocok,1,3
+Bank Mandiri,Saldo Akhir,87755,Cocok,1,4
+Bank Mandiri,Selisih,0,Cocok,1,5
+GoPay,Saldo Awal,0,Cocok,2,1
+GoPay,Masuk,1278479,Cocok,2,2
+GoPay,Keluar,1178479,Cocok,2,3
+GoPay,Saldo Akhir,100000,Cocok,2,4
+GoPay,Selisih,0,Cocok,2,5
+SeaBank,Saldo Awal,1203,Cocok,3,1
+SeaBank,Masuk,393097,Cocok,3,2
+SeaBank,Keluar,394300,Cocok,3,3
+SeaBank,Saldo Akhir,0,Cocok,3,4
+SeaBank,Selisih,0,Cocok,3,5

@@ -1,0 +1,5 @@
+Bulan,BulanLabel,BulanKey,Urutan,Pemasukan,Pengeluaran,Net,MA,MAChart,NBulanMA,Prediksi,NilaiGrafik,PrediksiTeks,Status,JenisNilai,Catatan,Target,SumberData,Regresi,RegresiGaris,PrediksiRegresi,PrediksiRegresiTeks,StatusRegresi,CatatanRegresi,MAE_MA,MAPE_MA,MAE_Regresi,MAPE_Regresi
+2026-09-01,Sep 2026,2026-09,202609,1000000,720000,280000,,720000,0,,720000,,Aktual,Aktual,MA1 baseline (1 bulan) — titik awal garis; MA2 mulai bulan berikutnya,Tidak,,760000,760000,,,,,,,,
+2026-10-01,Okt 2026,2026-10,202610,1000000,960000,40000,840000,840000,2,,960000,,Aktual,Aktual,MA2 dari 2 bulan terakhir,Tidak,Asli,880000,880000,,,,,,,,
+2026-11-01,Nov 2026,2026-11,202611,1000000,960000,40000,880000,880000,3,,960000,,Aktual,Aktual,MA3 dari 3 bulan terakhir,Tidak,,1000000,1000000,,,,,,,,
+2026-12-01,Des 2026,2026-12,202612,,,,,880000,0,880000,880000,Rp880.000,Prediksi MA3,Prediksi,"Rata-rata MA3 dari Sep 2026, Okt 2026, Nov 2026",Ya,Prediksi,,1120000,1120000,Rp1.120.000,Prediksi Regresi,y = Rp760.000 + Rp120.000 · t (t=0 di Sep 2026),106667,0.1296,53333,0.0602

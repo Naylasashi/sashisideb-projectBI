@@ -1,0 +1,8 @@
+Bulan,BulanLabel,Metrik,Nilai,UrutanBulan,UrutanMetrik,Status
+2026-09-01,Sep 2026,Pengeluaran,720000,202609,1,Aktual
+2026-09-01,Sep 2026,Moving Average,720000,202609,2,Aktual (MA1 baseline)
+2026-10-01,Okt 2026,Pengeluaran,960000,202610,1,Aktual
+2026-10-01,Okt 2026,Moving Average,840000,202610,2,Aktual
+2026-11-01,Nov 2026,Pengeluaran,960000,202611,1,Aktual
+2026-11-01,Nov 2026,Moving Average,880000,202611,2,Aktual
+2026-12-01,Des 2026,Prediksi,880000,202612,3,Prediksi MA3

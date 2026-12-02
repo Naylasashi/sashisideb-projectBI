@@ -1,0 +1,13 @@
+Tanggal,Tipe,Kategori,Metode,Keterangan,Nominal,Arus,Akun,Jenis,ArusHarian,SaldoAkun,SaldoTotal,Bulan,BulanLabel,SumberData
+2026-09-03,Keluar,Konsumsi,Qriss Gopay,Makan siang,20000,Pengeluaran,GoPay,Kebutuhan,-20000,0,171937,2026-09,Sep 2026,
+2026-09-05,Masuk,Uang Jajan,Cash Mandiri,Uang jajan orang tua,600000,Pemasukan,Bank Mandiri,,600000,170734,171937,2026-09,Sep 2026,
+2026-09-06,Keluar,Sekolah,TF Bank Mandiri,Biaya sekolah,200000,Pengeluaran,Bank Mandiri,Kebutuhan,-200000,170734,171937,2026-09,Sep 2026,
+2026-09-09,Keluar,Internet,Qriss Gopay,Kuota bulanan,50000,Pengeluaran,GoPay,Kebutuhan,-50000,0,171937,2026-09,Sep 2026,
+2026-09-12,Keluar,Tugas,Qriss Gopay,Cetak tugas,30000,Pengeluaran,GoPay,Kebutuhan,-30000,0,171937,2026-09,Sep 2026,
+2026-09-15,Keluar,Konsumsi,GoPay,Belanja bulanan,100000,Pengeluaran,GoPay,Kebutuhan,-100000,0,171937,2026-09,Sep 2026,
+2026-09-18,Keluar,Sekolah,TF Bank Mandiri,Buku dan alat tulis,120000,Pengeluaran,Bank Mandiri,Kebutuhan,-120000,170734,171937,2026-09,Sep 2026,
+2026-09-20,Masuk,Uang Jajan,Cash Mandiri,Setor tunai,400000,Pemasukan,Bank Mandiri,,400000,170734,171937,2026-09,Sep 2026,
+2026-09-21,Keluar,Olahraga,GoPay,Langganan gym,50000,Pengeluaran,GoPay,Keinginan,-50000,0,171937,2026-09,Sep 2026,
+2026-09-24,Keluar,Hiburan,Qriss Gopay,Nonton,40000,Pengeluaran,GoPay,Keinginan,-40000,0,171937,2026-09,Sep 2026,
+2026-09-27,Keluar,Konsumsi,Qriss Gopay,Jajan,80000,Pengeluaran,GoPay,Kebutuhan,-80000,0,171937,2026-09,Sep 2026,
+2026-09-30,Keluar,Admin Bank,TF Bank Mandiri,Administrasi rekening,30000,Pengeluaran,Bank Mandiri,Kebutuhan,-30000,170734,171937,2026-09,Sep 2026,
