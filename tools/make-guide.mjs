@@ -258,7 +258,7 @@ const toc = [
   ["5", "Cara mengedit dan menambah data", "Tambah, edit, hapus, impor CSV, ganti bulan"],
   ["6", "Memasukkan tabungan kas tunai", "Dua cara, beserta konsekuensinya"],
   ["7", "Model optimasi dan adaptif", "Anggaran dulu, rupiah per porsi, dana tak terduga di halaman terpisah"],
-  ["8", "Model prediksi", "Moving average vs regresi linear, uji akurasi, batasan"],
+  ["8", "Model prediksi", "Moving average dan regresi linear, prediksi murni, batasan"],
   ["9", "Audit, rekonsiliasi, dan kualitas data", "Membuktikan angka cocok dengan rekening"],
   ["10", "Mengapa bukan Tableau", "Alasan teknis, privasi, dan lisensi"],
   ["11", "Pertanyaan umum dan checklist bulanan", "Jawaban singkat untuk kebingungan sehari-hari"],
@@ -292,7 +292,7 @@ newPage();
 section("1", "Ringkasan aplikasi dan status keuangan Oktober");
 
 text(
-  "Aplikasi membaca 65 transaksi dari keuangan-oktober.pdf, ditambah satu setoran tunai Rp600.000 yang dipecah sesuai klarifikasimu, lalu menambahkan tujuh baris penyesuaian rekonsiliasi. Totalnya 73 baris Oktober, termasuk penyesuaian yang mengalihkan Rp357.944 dari GoPay ke tabungan. Nominal pemasukan/pengeluaran kini Rp1.000.000 / Rp960.000 sehingga selisihnya +Rp40.000. Target tabungan Rp4.000.000 dan progresnya 8,95%. Selain itu ada 12 baris September, 15 baris November, dan 12 baris Desember 2026 di luar 73 baris Oktober sebagai data pendukung: September dan November memberi riwayat tiga bulan untuk model, sedangkan Desember menjadi bulan uji akurasi. Pengeluaran September Rp720.000, November Rp960.000, dan Desember Rp940.000. Ketiganya bukan transaksi dari PDF. September tidak menggeser saldo acuan Oktober.",
+  "Aplikasi membaca 65 transaksi dari keuangan-oktober.pdf, ditambah satu setoran tunai Rp600.000 yang dipecah sesuai klarifikasimu, lalu menambahkan tujuh baris penyesuaian rekonsiliasi. Totalnya 73 baris Oktober, termasuk penyesuaian yang mengalihkan Rp357.944 dari GoPay ke tabungan. Nominal pemasukan/pengeluaran kini Rp1.000.000 / Rp960.000 sehingga selisihnya +Rp40.000. Target tabungan Rp4.000.000 dan progresnya 8,95%. Selain itu ada 12 baris September dan 15 baris November 2026 di luar 73 baris Oktober sebagai data pendukung. Keduanya memberi riwayat tiga bulan (September–November) untuk model. Pengeluaran September Rp720.000 dan November Rp960.000, bukan transaksi dari PDF. Desember belum diisi karena catatan bulan itu belum selesai, sehingga prediksi Desember belum dibandingkan dengan aktual. September tidak menggeser saldo acuan Oktober.",
 );
 
 sub("Identitas visual SASHI SIDE B");
@@ -359,7 +359,7 @@ bulletList([
   },
   {
     label: "Reset data.",
-    text: "Tombol Reset data mengembalikan 73 baris Oktober (termasuk penyesuaian GoPay dan koreksi nominal), 12 baris September, 15 baris November, 12 baris Desember, target Rp4.000.000, dan klasifikasi awal, lalu menghapus transaksi impor/manual. State lama otomatis mendapat tambahan data pendukung tanpa reset manual. Selalu konfirmasi, dan lakukan ekspor dulu.",
+    text: "Tombol Reset data mengembalikan 73 baris Oktober (termasuk penyesuaian GoPay dan koreksi nominal), 12 baris September, 15 baris November, target Rp4.000.000, dan klasifikasi awal, lalu menghapus transaksi impor/manual. State lama otomatis mendapat tambahan data pendukung September; baris pendukung Desember lama dibuang, sedangkan transaksi Desember manual/impor tetap dipertahankan. Selalu konfirmasi, dan lakukan ekspor dulu.",
   },
 ]);
 callout(
@@ -527,10 +527,10 @@ text(
 
 sub("4.6 Prediksi");
 text(
-  "Halaman Prediksi menghitung dua metode dari data bulanan yang sama: moving average (2–3 bulan terakhir) dan regresi linear (garis tren diteruskan satu bulan). Hasil keduanya ditampilkan berdampingan, lengkap dengan grafik aktual dan garis prediksi.",
+  "Halaman Prediksi menghitung dua metode dari data bulanan yang sama: moving average (2–3 bulan terakhir) dan regresi linear (garis tren diteruskan satu bulan). Hasil keduanya ditampilkan berdampingan sebagai estimasi, lengkap dengan grafik riwayat pengeluaran dan garis prediksi.",
 );
 text(
-  "Secara normal bulan target adalah bulan setelah data terakhir. Bila data terakhir adalah Desember, Desember dipakai sebagai bulan uji: model dilatih dari bulan-bulan sebelumnya, lalu selisih absolut dan persentase error dibandingkan dengan pengeluaran aktual Desember. Metode dengan error terkecil ditandai lebih akurat. Bila aktual bulan target belum tersedia, halaman menampilkan status menunggu dan perbandingan muncul otomatis setelah transaksi bulan itu dicatat.",
+  "Bulan target selalu bulan setelah data terakhir yang punya catatan. Halaman ini menampilkan prediksi murni: tidak ada perbandingan dengan aktual, skor error, atau penilaian metode mana yang lebih akurat. Penilaian seperti itu ditunda sampai catatan bulan target benar-benar lengkap.",
 );
 
 sub("4.7 Audit & Rekonsiliasi");
@@ -741,14 +741,14 @@ callout(
 section("8", "Model prediksi");
 
 text(
-  "Halaman Prediksi menyediakan dua metode yang dihitung dari data bulanan yang sama, lalu membandingkan hasilnya. Moving average memakai rata-rata 2–3 bulan terakhir. Regresi linear memakai garis tren kuadrat terkecil dari seluruh bulan latih dan meneruskannya satu bulan ke depan. Kedua hasil ditampilkan berdampingan beserta grafik aktual dan garis prediksi."
+  "Halaman Prediksi menyediakan dua metode yang dihitung dari data bulanan yang sama, lalu menampilkan hasilnya sebagai estimasi. Moving average memakai rata-rata 2–3 bulan terakhir. Regresi linear memakai garis tren kuadrat terkecil dari seluruh bulan latih dan meneruskannya satu bulan ke depan. Kedua hasil ditampilkan berdampingan beserta grafik riwayat pengeluaran dan garis prediksi."
 );
 text(
-  "Dengan September (Rp720.000), Oktober (Rp960.000), dan November (Rp960.000), moving average tiga bulan menghasilkan Rp880.000, yaitu turun Rp80.000 atau 8,33% dari November. Regresi linear pada jendela yang sama menghasilkan Rp1.120.000, naik Rp160.000 atau 16,67%. Aktual Desember Rp940.000, sehingga moving average lebih dekat dengan selisih Rp60.000 (6,38%) dibanding regresi Rp180.000 (19,15%). Keduanya adalah estimasi, bukan transaksi."
+  "Dengan September (Rp720.000), Oktober (Rp960.000), dan November (Rp960.000), moving average tiga bulan menghasilkan Rp880.000, yaitu turun Rp80.000 atau 8,33% dari November. Regresi linear pada jendela yang sama menghasilkan Rp1.120.000, naik Rp160.000 atau 16,67%. Keduanya adalah estimasi untuk Desember 2026, bukan transaksi dan belum dibandingkan dengan aktual."
 );
 callout(
-  "Data pendukung September, November, dan Desember",
-  "Tiga puluh sembilan baris (12 September + 15 November + 12 Desember) adalah data pendukung agar model tiga bulan memiliki riwayat dan bisa diuji. Pengeluaran September Rp720.000, November Rp960.000, dan Desember Rp940.000. Oktober tetap berasal dari PDF dan menjadi acuan rekonsiliasi; September tidak mengubah saldo Oktober.",
+  "Data pendukung September dan November",
+  "Dua puluh tujuh baris (12 September + 15 November) adalah data pendukung agar model tiga bulan memiliki riwayat September–November. Pengeluaran September Rp720.000 dan November Rp960.000. Oktober tetap berasal dari PDF dan menjadi acuan rekonsiliasi; September tidak mengubah saldo Oktober. Desember tidak diisi karena catatan bulan tersebut belum lengkap.",
   "amber",
 );
 
@@ -762,9 +762,9 @@ code([
   "prediksi per kategori = rata-rata atau regresi kategori pada jendela yang sama",
 ]);
 
-sub("Uji akurasi");
+sub("Bulan target dan sifat hasil");
 text(
-  "Secara normal bulan target adalah bulan setelah data terakhir. Bila data terakhir adalah Desember, Desember dipakai sebagai bulan uji: model dilatih dari bulan-bulan sebelumnya, lalu hasilnya dibandingkan dengan pengeluaran aktual Desember. Untuk setiap metode dihitung selisih absolut dan persentase error terhadap aktual. Metode dengan selisih terkecil ditandai lebih akurat. Bila aktual bulan target belum tersedia, halaman menampilkan status menunggu dan perbandingan muncul otomatis setelah transaksi bulan itu dicatat atau diimpor."
+  "Bulan target adalah bulan setelah data terakhir yang punya catatan. Model dilatih dari seluruh bulan yang sudah lengkap, lalu hasilnya ditampilkan sebagai prediksi. Tidak ada tabel akurasi, skor error, atau penanda metode terbaik di halaman ini. Penilaian metode ditunda sampai data bulan target benar-benar lengkap dan bisa dibandingkan secara adil."
 );
 
 sub("Cara membaca hasil");
@@ -778,8 +778,8 @@ bulletList([
     text: "Menangkap arah naik atau turun, tetapi sangat sensitif bila titik data sedikit atau ada satu nilai ekstrem.",
   },
   {
-    label: "Uji akurasi",
-    text: "Selisih absolut terkecil menunjukkan metode yang lebih dekat ke aktual pada bulan uji. Persentase error memudahkan perbandingan antarbulan.",
+    label: "Sifat hasil",
+    text: "Kedua angka adalah estimasi, bukan transaksi. Halaman belum menilai metode mana yang lebih akurat karena bulan target belum selesai dan belum punya data aktual.",
   },
   {
     label: "Yang perlu diingat",
@@ -792,8 +792,8 @@ bulletList([
   "Moving average tidak menangkap tren atau musiman, misalnya uang jajan awal semester.",
   "Kejadian sekali waktu ikut merata dan dapat menggeser hasil.",
   "Dengan tiga bulan data, jendela moving average masih pendek; tambahkan bulan nyata agar lebih stabil.",
-  "September, November, dan Desember adalah data pendukung, jadi jangan diperlakukan sebagai transaksi dari PDF.",
-  "Bila aktual Desember belum lengkap, tabel akurasi menunggu dan belum bisa menyimpulkan pemenang.",
+  "September dan November adalah data pendukung, jadi jangan diperlakukan sebagai transaksi dari PDF.",
+  "Desember belum diisi karena catatan bulan itu belum lengkap; prediksi belum bisa dinilai akurasinya.",
 ]);
 
 /* ------------------------------------------------------------------ */
@@ -964,8 +964,8 @@ const faq = [
     "Bisa. Impor CSV bulan baru; data lama tetap tersimpan dan pemilih bulan di header bertambah.",
   ],
   [
-    "Apakah angka September, November, dan Desember berasal dari PDF?",
-    "September dan November adalah data pendukung model, bukan transaksi dari PDF. Oktober tetap data asli dari PDF. Desember juga data pendukung yang dipakai sebagai bulan uji: halaman Prediksi membandingkan moving average (Rp880.000) dan regresi linear (Rp1.120.000) dengan aktual Desember Rp940.000, sehingga moving average lebih dekat. Angka prediksi tidak boleh dipakai sebagai laporan keuangan.",
+    "Apakah angka September dan November berasal dari PDF?",
+    "Bukan. September dan November adalah data pendukung model, sedangkan Oktober tetap data asli dari PDF. Desember belum diisi karena catatan bulan itu belum lengkap. Halaman Prediksi hanya menampilkan estimasi moving average (Rp880.000) dan regresi linear (Rp1.120.000), tanpa perbandingan dengan aktual. Angka prediksi tidak boleh dipakai sebagai laporan keuangan.",
   ],
   [
     "Apakah aplikasi ini terhubung ke internet?",
@@ -992,12 +992,12 @@ bulletList([
   "Periksa Audit: saldo per akun cocok dan tidak ada duplikat.",
   "Perbarui alokasi tabungan sesuai uang yang benar-benar disisihkan, termasuk kas tunai.",
   "Lihat Optimasi untuk bulan berjalan, lalu putuskan satu atau dua kategori yang realistis dipotong.",
-  "Buka Prediksi: baca kedua metode, grafik aktual vs prediksi, dan tabel akurasi sebelum memakai angkanya. Bila aktual bulan target belum ada, tabel akurasi menunggu.",
+  "Buka Prediksi: baca kedua metode dan grafik riwayat vs prediksi. Hasil masih berupa estimasi; belum ada penilaian metode mana yang lebih akurat.",
 ]);
 
 sub("Batas dan asumsi data Oktober");
 bulletList([
-  "Sumber: keuangan-oktober.pdf, 65 transaksi, tidak diubah. September 2026 berisi 12 baris (Rp720.000), November 2026 15 baris (Rp960.000), dan Desember 2026 12 baris (Rp940.000) di luar data PDF.",
+  "Sumber: keuangan-oktober.pdf, 65 transaksi, tidak diubah. September 2026 berisi 12 baris (Rp720.000) dan November 2026 15 baris (Rp960.000) di luar data PDF. Desember belum diisi karena catatan bulan itu belum lengkap.",
   "Setoran tunai Rp600.000 dipecah menjadi Rp400.000 dana titipan dan Rp200.000 uang jajan.",
   "Lima baris penyesuaian rekonsiliasi ditambahkan agar saldo cocok.",
   "Kas tunai tidak dihitung dalam saldo bank dan tidak boleh dianggap sebagai mutasi rekening.",

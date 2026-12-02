@@ -30,7 +30,7 @@ npm run preview
 | `#/dashboard` | Ringkasan arus kas, saldo, kategori, dan transaksi bulan terpilih |
 | `#/transaksi` | Pencarian, filter, tambah/edit/hapus, ekspor CSV, dan impor CSV |
 | `#/tabungan` | Target tabungan, alokasi nyata, kekurangan, dan rencana pencapaian |
-| `#/prediksi` | Moving average dan regresi linear, grafik, serta uji akurasi |
+| `#/prediksi` | Prediksi moving average dan regresi linear untuk bulan berikutnya |
 | `#/optimasi` | Porsi anggaran per kategori, batas potong, dan uji alokasi |
 | `#/adaptif` | Rencana dana saat pengeluaran tak terduga, terpisah dari Optimasi |
 | `#/audit` | Rekonsiliasi saldo, identitas arus kas, duplikat, ekspor JSON, reset |
@@ -67,15 +67,12 @@ Dua metode dihitung dari data yang sama:
 - **Moving average** — rata-rata 2–3 bulan terakhir.
 - **Regresi linear** — garis tren kuadrat terkecil diteruskan satu bulan ke depan.
 
-Secara normal model memprediksi bulan setelah data terakhir. Bila data terakhir
-adalah Desember, Desember dipakai sebagai bulan uji: model dilatih dari bulan-bulan
-sebelumnya, lalu selisih absolut dan persentase error dibandingkan dengan
-pengeluaran aktual Desember. Metode dengan error terkecil ditandai lebih akurat.
-Data awal menyertakan Desember Rp940.000 sebagai bulan uji; moving average
-(Rp880.000) unggul dengan selisih Rp60.000 (6,38%) dibanding regresi linear
-(Rp1.120.000) dengan selisih Rp180.000 (19,15%). Bila aktual bulan target belum ada,
-halaman menampilkan status menunggu dan perbandingan muncul otomatis setelah
-transaksi bulan tersebut dicatat.
+Kedua metode dilatih dari seluruh bulan yang sudah punya data, lalu memprediksi
+bulan setelah data terakhir. Halaman ini hanya menampilkan hasil prediksi: tidak ada
+perbandingan dengan aktual, skor error, atau penilaian metode mana yang lebih akurat.
+Dengan data September–November 2026, moving average menghasilkan Rp880.000 dan
+regresi linear Rp1.120.000 untuk Desember 2026. Keduanya adalah estimasi, bukan
+laporan keuangan.
 
 ### Optimasi
 
@@ -121,16 +118,17 @@ Angka acuan Oktober 2026:
 | GoPay | Rp0 | Rp1.278.479 | Rp1.178.479 | Rp100.000 |
 | SeaBank | Rp1.203 | Rp393.097 | Rp394.300 | Rp0 |
 
-September 2026 (12 baris), November 2026 (15 baris), dan Desember 2026 (12 baris)
-adalah data pendukung model, bukan transaksi dari PDF. September dan November dipakai
-agar moving average dan regresi linear memiliki riwayat tiga bulan; Desember dipakai
-sebagai bulan uji sehingga akurasi kedua metode bisa dibandingkan dengan aktual.
-September tidak menggeser saldo acuan Oktober; November dan Desember berada setelah
-bulan asli pertama sehingga tetap ikut mutasi saldo.
+September 2026 (12 baris) dan November 2026 (15 baris) adalah data pendukung model,
+bukan transaksi dari PDF. Keduanya dipakai agar moving average dan regresi linear
+memiliki riwayat tiga bulan (September–November). Desember tidak diisi karena catatan
+bulan tersebut belum selesai dan tidak dipakai sebagai uji akurasi. September tidak
+menggeser saldo acuan Oktober; November berada setelah bulan asli pertama sehingga
+tetap ikut mutasi saldo.
 
 State lama di `localStorage` dimigrasikan otomatis: sumber data lama dinormalisasi
-ke `pendukung`, dan data pendukung September/Desember dilengkapi per bulan bila belum
-ada. Kunci penyimpanan tetap `pfd.state.v3`.
+ke `pendukung`, data pendukung September dilengkapi per bulan bila belum ada, dan baris
+pendukung Desember lama dibuang. Transaksi Desember yang benar-benar dicatat manual
+atau diimpor tetap dipertahankan. Kunci penyimpanan tetap `pfd.state.v3`.
 
 ## Format impor CSV
 
@@ -222,7 +220,7 @@ src/
   lib/optimize.ts       model optimasi alokasi pengeluaran
   lib/budget.ts         porsi anggaran + rencana dana adaptif
   lib/goal.ts           kebutuhan tabungan per hari/bulan + estimasi tanggal
-  lib/predict.ts        moving average, regresi linear, uji akurasi
+  lib/predict.ts        moving average dan regresi linear untuk prediksi
   components/           Layout, ui, charts, TransactionTable, Profile
   pages/                Welcome, Dashboard, Transactions, Savings, Predict,
                         Optimize, Adaptive, Audit, ProfilePage

@@ -32,13 +32,17 @@ function loadState(): AppState {
       return clone(seedState);
     }
     // Migrasi state lama: sumber di luar daftar resmi dianggap data pendukung.
-    const migratedTrx = parsed.trx.map((t) => {
-      const sumber =
-        t.sumber === "seed" || t.sumber === "import" || t.sumber === "manual"
-          ? t.sumber
-          : "pendukung";
-      return { ...t, sumber } as Trx;
-    });
+    // Baris pendukung Desember lama dibuang karena Desember belum selesai dan
+    // tidak lagi dipakai sebagai uji akurasi. Transaksi manual/impor tetap aman.
+    const migratedTrx = parsed.trx
+      .map((t) => {
+        const sumber =
+          t.sumber === "seed" || t.sumber === "import" || t.sumber === "manual"
+            ? t.sumber
+            : "pendukung";
+        return { ...t, sumber } as Trx;
+      })
+      .filter((t) => !(t.sumber === "pendukung" && t.tanggal.startsWith("2026-12")));
     const profileSource = parsed.profile ?? seedState.profile;
     const base: AppState = {
       version: parsed.version ?? seedState.version,
@@ -57,8 +61,9 @@ function loadState(): AppState {
       },
     };
     // Lengkapi data pendukung yang belum ada, dicocokkan per bulan (bukan id)
-    // supaya state lama tidak mendapat duplikat. Desember dipakai sebagai uji akurasi.
-    const supportMonths = ["2026-09", "2026-12"];
+    // supaya state lama tidak mendapat duplikat. Hanya September yang ditambahkan,
+    // karena Desember belum selesai dan tidak dipakai sebagai uji akurasi.
+    const supportMonths = ["2026-09"];
     const missingMonths = supportMonths.filter(
       (month) => !base.trx.some((t) => t.tanggal.startsWith(month)),
     );

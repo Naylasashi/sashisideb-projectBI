@@ -25,23 +25,11 @@ export interface PredictionResult {
   basis: string[];
 }
 
-export interface AccuracyRow {
-  model: PredictionModelId;
-  label: string;
-  predicted: number;
-  actual: number;
-  error: number;
-  errorPct: number;
-}
-
 export interface PredictionBundle {
   targetMonth: string;
   training: MonthSummary[];
-  actual: MonthSummary | null;
   ma: PredictionResult | null;
   lr: PredictionResult | null;
-  accuracy: AccuracyRow[];
-  winner: PredictionModelId | null;
 }
 
 export const MIN_MONTHS_FOR_MA = 2;
@@ -205,9 +193,9 @@ export function linearRegressionForecast(
 }
 
 /**
- * Bila data terakhir adalah Desember, Desember dipakai sebagai bulan uji:
- * model dilatih dari bulan-bulan sebelumnya, lalu dibandingkan dengan aktual.
- * Selain itu, bulan target adalah bulan setelah data terakhir.
+ * Prediksi murni: model dilatih dari seluruh bulan yang punya data, lalu
+ * diarahkan ke bulan setelah data terakhir. Tidak ada perbandingan dengan
+ * aktual karena bulan target belum selesai.
  */
 export function buildPredictionBundle(series: MonthSummary[], trx: Trx[]): PredictionBundle {
   const usable = series.filter(hasData);
@@ -215,44 +203,18 @@ export function buildPredictionBundle(series: MonthSummary[], trx: Trx[]): Predi
     return {
       targetMonth: "",
       training: [],
-      actual: null,
       ma: null,
       lr: null,
-      accuracy: [],
-      winner: null,
     };
   }
 
   const last = usable[usable.length - 1];
-  const isDecember = last.month.endsWith("-12") && usable.length >= MIN_MONTHS_FOR_MA + 1;
-  const targetMonth = isDecember ? last.month : nextMonthOf(last.month);
-  const training = isDecember ? usable.slice(0, -1) : usable;
-  const actual = usable.find((s) => s.month === targetMonth) ?? null;
-
+  const targetMonth = nextMonthOf(last.month);
+  const training = usable;
   const ma = movingAverageForecast(training, targetMonth, trx);
   const lr = linearRegressionForecast(training, targetMonth, trx);
 
-  const accuracy: AccuracyRow[] = [];
-  if (actual) {
-    for (const result of [ma, lr]) {
-      if (!result) continue;
-      const error = Math.abs(result.expense - actual.expense);
-      accuracy.push({
-        model: result.model,
-        label: result.label,
-        predicted: result.expense,
-        actual: actual.expense,
-        error,
-        errorPct: actual.expense > 0 ? (error / actual.expense) * 100 : 0,
-      });
-    }
-  }
-
-  const winner = accuracy.length
-    ? accuracy.reduce((best, row) => (row.error < best.error ? row : best)).model
-    : null;
-
-  return { targetMonth, training, actual, ma, lr, accuracy, winner };
+  return { targetMonth, training, ma, lr };
 }
 
 export function historySeries(trx: Trx[]): MonthSummary[] {
