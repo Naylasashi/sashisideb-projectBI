@@ -6,7 +6,7 @@ import { Transactions } from "./pages/Transactions";
 import { Savings } from "./pages/Savings";
 import { Optimize } from "./pages/Optimize";
 import { Predict } from "./pages/Predict";
-import { Adaptive } from "./pages/Adaptive";
+import { Adaptability } from "./pages/Adaptability";
 import { Audit } from "./pages/Audit";
 import { ProfilePage } from "./pages/ProfilePage";
 import { Welcome } from "./pages/Welcome";
@@ -25,7 +25,9 @@ function isPage(value: string): value is PageId {
 function readRoute(): Route {
   const raw = window.location.hash.replace(/^#\/?/, "");
   const [path, query] = raw.split("?");
-  const page: AppPage = path === "welcome" || isPage(path) ? path : "welcome";
+  // Alias lama: tautan #/adaptif tetap membuka halaman Adaptability.
+  const normalized = path === "adaptif" ? "adaptability" : path;
+  const page: AppPage = normalized === "welcome" || isPage(normalized) ? normalized : "welcome";
   const params = new URLSearchParams(query ?? "");
   const date = params.get("tanggal") ?? undefined;
   return { page, date };
@@ -76,7 +78,7 @@ export default function App() {
           {route.page === "tabungan" && <Savings />}
           {route.page === "prediksi" && <Predict />}
           {route.page === "optimasi" && <Optimize />}
-          {route.page === "adaptif" && <Adaptive />}
+          {route.page === "adaptability" && <Adaptability />}
           {route.page === "audit" && <Audit />}
           {route.page === "profil" && <ProfilePage />}
         </Layout>

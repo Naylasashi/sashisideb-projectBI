@@ -11,10 +11,12 @@ import type {
   Alokasi,
   AppState,
   NeedWant,
+  OptimizeConfig,
   Profile,
   Target,
   Trx,
 } from "../types";
+import { DEFAULT_OPTIMIZE_CONFIG } from "../types";
 import { bulanReferensi, duplicateKey, monthsOf } from "./calc";
 
 const STORAGE_KEY = "pfd.state.v3";
@@ -32,8 +34,9 @@ function loadState(): AppState {
       return clone(seedState);
     }
     // Migrasi state lama: sumber di luar daftar resmi dianggap data pendukung.
-    // Baris pendukung Desember lama dibuang karena Desember belum selesai dan
-    // tidak lagi dipakai sebagai uji akurasi. Transaksi manual/impor tetap aman.
+    // Baris pendukung Desember lama dibuang karena Desember belum selesai.
+    // Baris penyesuaian rekonsiliasi bawaan seed (adj-*) dibuang agar data
+    // kembali ke transaksi nyata. Transaksi manual/impor tetap aman.
     const migratedTrx = parsed.trx
       .map((t) => {
         const sumber =
@@ -42,13 +45,57 @@ function loadState(): AppState {
             : "pendukung";
         return { ...t, sumber } as Trx;
       })
-      .filter((t) => !(t.sumber === "pendukung" && t.tanggal.startsWith("2026-12")));
+      .filter((t) => !(t.sumber === "pendukung" && t.tanggal.startsWith("2026-12")))
+      .filter(
+        (t) =>
+          !(
+            t.sumber === "seed" &&
+            (t.id.startsWith("adj-") || t.arus === "Penyesuaian Rekonsiliasi")
+          ),
+      );
     const profileSource = parsed.profile ?? seedState.profile;
+    const hadAdj = parsed.trx.some(
+      (t) => t.id?.startsWith("adj-") || t.arus === "Penyesuaian Rekonsiliasi",
+    );
+    const parsedVersion = parsed.version ?? 1;
+    // Migrasi v4: transfer internal lama tidak berpasangan sehingga saldo
+    // bertambah tanpa sumber dana. Ganti dengan transfer berpasangan dan
+    // pakai saldo acuan yang sesuai hasil hitung baru.
+    const normalizedTrx =
+      parsedVersion < 4
+        ? [
+            ...migratedTrx.filter((t) => t.arus !== "Transfer Internal"),
+            ...clone(seedState.trx.filter((t) => t.arus === "Transfer Internal")),
+          ].sort((a, b) => a.tanggal.localeCompare(b.tanggal))
+        : migratedTrx;
     const base: AppState = {
-      version: parsed.version ?? seedState.version,
-      trx: migratedTrx,
-      akun: parsed.akun.length ? parsed.akun : clone(seedState.akun),
-      targets: Array.isArray(parsed.targets) ? parsed.targets : [],
+      version: Math.max(parsedVersion, seedState.version),
+      trx: normalizedTrx,
+      // Akun tidak diedit lewat UI; jika migrasi adj lama terjadi, pakai acuan seed terbaru.
+      akun:
+        parsedVersion < 4 || hadAdj || !parsed.akun.length
+          ? clone(seedState.akun)
+          : parsed.akun,
+      targets: Array.isArray(parsed.targets)
+        ? parsed.targets.map((t) => {
+            const alokasi = Array.isArray(t.alokasi)
+              ? t.alokasi.filter((a) => a.id !== "alok-001")
+              : [];
+            // Migrasi v2: isi target tabungan bawaan dengan alokasi Rp300.000
+            // (tanpa catatan) bila belum punya alokasi sama sekali.
+            if (
+              parsedVersion < 2 &&
+              t.id === "target-tabungan-001" &&
+              alokasi.length === 0
+            ) {
+              return {
+                ...t,
+                alokasi: [{ id: "alok-300", nominal: 300000, tanggal: "2026-10-31" }],
+              };
+            }
+            return { ...t, alokasi };
+          })
+        : [],
       needWant: { ...seedState.needWant, ...(parsed.needWant ?? {}) },
       profile: {
         nama: profileSource.nama ?? seedState.profile.nama,
@@ -59,10 +106,13 @@ function loadState(): AppState {
         foto: profileSource.foto,
         updatedAt: profileSource.updatedAt,
       },
+      optimize: {
+        ...DEFAULT_OPTIMIZE_CONFIG,
+        ...(parsed.optimize ?? {}),
+      },
     };
     // Lengkapi data pendukung yang belum ada, dicocokkan per bulan (bukan id)
-    // supaya state lama tidak mendapat duplikat. Hanya September yang ditambahkan,
-    // karena Desember belum selesai dan tidak dipakai sebagai uji akurasi.
+    // supaya state lama tidak mendapat duplikat.
     const supportMonths = ["2026-09"];
     const missingMonths = supportMonths.filter(
       (month) => !base.trx.some((t) => t.tanggal.startsWith(month)),
@@ -97,6 +147,7 @@ interface StoreContextValue {
   addAlokasi: (targetId: string, alokasi: Omit<Alokasi, "id" | "tanggal">) => void;
   removeAlokasi: (targetId: string, alokasiId: string) => void;
   setProfile: (profile: Profile) => void;
+  setOptimizeConfig: (config: OptimizeConfig) => void;
   resetData: () => void;
   exportJson: () => void;
 }
@@ -107,6 +158,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(loadState);
   const [month, setMonth] = useState<string>("");
 
+  // Semua bulan ditampilkan di pemilih bulan, termasuk September & November
+  // yang menjadi data pendukung model. Default tetap bulan data asli terakhir.
   const months = useMemo(() => monthsOf(state.trx), [state.trx]);
 
   useEffect(() => {
@@ -228,6 +281,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         ...prev,
         profile: { ...profile, updatedAt: new Date().toISOString() },
       }));
+    },
+    setOptimizeConfig: (config) => {
+      setState((prev) => {
+        const current = prev.optimize ?? DEFAULT_OPTIMIZE_CONFIG;
+        if (
+          current.targetPct === config.targetPct &&
+          current.wantCapPct === config.wantCapPct &&
+          current.incomeDeltaPct === config.incomeDeltaPct
+        ) {
+          return prev;
+        }
+        return { ...prev, optimize: config };
+      });
     },
     resetData: () => {
       try {

@@ -22,8 +22,8 @@ const FITUR = [
   },
   {
     icon: TrendingUp,
-    title: "Prediksi & optimasi",
-    desc: "Bandingkan moving average dengan regresi linear, lalu susun anggaran.",
+    title: "Prediksi, optimasi, adaptasi",
+    desc: "Tiga model berantai: estimasi, susun anggaran, lalu uji biaya tak terduga.",
   },
 ];
 
@@ -43,7 +43,7 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
 
       <div className="relative mx-auto flex min-h-screen max-w-6xl flex-col px-5 py-7 sm:px-8 lg:py-10">
         <div className="flex items-center gap-2.5">
-          <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-bone-100 bg-burnt-600 shadow-[2px_2px_0_var(--mustard-300)]">
+          <span className="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-burnt-500 to-burgundy-700 shadow-sm">
             <BarChart3 className="h-4 w-4 text-bone-50" />
           </span>
           <div>
@@ -72,19 +72,26 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
             </div>
 
             <div className="relative mt-8">
-              <div className="absolute -left-6 -top-3 h-28 w-10 rotate-[4deg] border-l-4 border-burnt-500" />
-              <div className="absolute -right-4 -top-6 -z-10 rotate-[3deg] border-2 border-dashed border-navy-500/70 px-4 py-6 font-poster text-7xl text-bone-50/5">
+              <div className="absolute -right-4 -top-6 -z-10 font-poster text-7xl tracking-tighter text-bone-50/[0.04]">
                 ARCHIVE
               </div>
-              <p className="font-zine text-[10px] font-bold uppercase tracking-[0.28em] text-burnt-400">
-                Catat · pahami · rencanakan
-              </p>
-              <h1 className="font-poster mt-3 text-[clamp(2.8rem,7.4vw,5.1rem)] font-bold leading-[0.86] text-bone-50 [text-shadow:4px_4px_0_#7b2434]">
+              <div className="mb-3 flex items-center gap-2.5 text-burnt-400">
+                <span className="equalizer" aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <p className="font-zine text-[10px] font-bold uppercase tracking-[0.28em]">
+                  Catat · pahami · rencanakan
+                </p>
+              </div>
+              <h1 className="font-poster mt-1 text-[clamp(2.8rem,7.4vw,5.1rem)] font-bold leading-[0.86] text-bone-50">
                 SASHI
                 <br />
                 <span className="text-burnt-400">SIDE B</span>
               </h1>
-              <div className="zine-rule mt-5 w-2/3 bg-bone-100" />
+              <div className="zine-rule mt-5 w-2/3 bg-bone-100/30" />
               <p className="font-zine mt-4 text-[11px] font-bold uppercase tracking-[0.3em] text-slate-300 sm:text-sm">
                 Personal Finance Archieve
               </p>
@@ -92,8 +99,9 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
 
             <p className="font-editorial mt-7 max-w-lg text-sm leading-relaxed text-slate-300">
               Arsip keuangan pribadi untuk mencatat pengeluaran, memantau saldo,
-              mengelola target tabungan, dan membandingkan dua metode prediksi.
-              Semua data tersimpan di perangkatmu sendiri.
+              mengelola target tabungan, lalu menjalankan tiga model berantai:
+              prediksi, optimasi, dan adaptability. Semua data tersimpan di
+              perangkatmu sendiri.
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -151,7 +159,7 @@ export function Welcome({ onEnter }: { onEnter: () => void }) {
               {[
                 "Masuk ke dashboard untuk melihat ringkasan bulan berjalan.",
                 "Tambahkan atau impor transaksi di menu Transaksi.",
-                "Atur target tabungan, lalu cek Prediksi, Optimasi, dan Adaptif.",
+                "Atur target tabungan, lalu cek Prediksi, Optimasi, dan Adaptability.",
                 "Ubah data diri dan foto kapan saja di menu Profil.",
               ].map((langkah, index) => (
                 <li key={langkah} className="flex gap-3">

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
@@ -85,11 +85,22 @@ const DEFAULT_TARGET_PCT = 20;
 const DEFAULT_WANT_CAP_PCT = 50;
 
 export function Optimize() {
-  const { state, month } = useStore();
-  const [targetPct, setTargetPct] = useState(DEFAULT_TARGET_PCT);
-  const [wantCapPct, setWantCapPct] = useState(DEFAULT_WANT_CAP_PCT);
-  const [incomeDeltaPct, setIncomeDeltaPct] = useState(0);
+  const { state, month, setOptimizeConfig } = useStore();
+  const [targetPct, setTargetPct] = useState(
+    () => state.optimize?.targetPct ?? DEFAULT_TARGET_PCT,
+  );
+  const [wantCapPct, setWantCapPct] = useState(
+    () => state.optimize?.wantCapPct ?? DEFAULT_WANT_CAP_PCT,
+  );
+  const [incomeDeltaPct, setIncomeDeltaPct] = useState(
+    () => state.optimize?.incomeDeltaPct ?? 0,
+  );
   const [budgetPcts, setBudgetPcts] = useState<Record<string, number> | null>(null);
+
+  // Simpan pengaturan agar Adaptability memakai basis optimasi yang sama.
+  useEffect(() => {
+    setOptimizeConfig({ targetPct, wantCapPct, incomeDeltaPct });
+  }, [targetPct, wantCapPct, incomeDeltaPct, setOptimizeConfig]);
 
   const summary = useMemo(() => summarizeMonth(state.trx, month), [state.trx, month]);
 

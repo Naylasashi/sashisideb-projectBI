@@ -70,9 +70,11 @@ export function Transactions({ initialDate }: { initialDate?: string }) {
   });
   const [formError, setFormError] = useState("");
 
+  const allTrx = useMemo(() => state.trx, [state.trx]);
+
   const categories = useMemo(
-    () => Array.from(new Set(state.trx.map((t) => t.kategori))).sort(),
-    [state.trx],
+    () => Array.from(new Set(allTrx.map((t) => t.kategori))).sort(),
+    [allTrx],
   );
 
   const preview: ParseResult | null = useMemo(() => {
@@ -81,8 +83,8 @@ export function Transactions({ initialDate }: { initialDate?: string }) {
   }, [csvText, state.trx]);
 
   const rows = useMemo(
-    () => (showAll ? state.trx : state.trx.filter((t) => t.tanggal.startsWith(month))),
-    [state.trx, month, showAll],
+    () => (showAll ? allTrx : allTrx.filter((t) => t.tanggal.startsWith(month))),
+    [allTrx, month, showAll],
   );
 
   const openImport = () => {
@@ -201,7 +203,7 @@ export function Transactions({ initialDate }: { initialDate?: string }) {
             {showAll ? "Semua bulan" : monthLabel(month)}
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            {rows.length} baris ditampilkan · {state.trx.length} baris tersimpan total
+            {rows.length} baris ditampilkan · {allTrx.length} transaksi tersimpan
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

@@ -16,6 +16,23 @@ export function monthsOf(trx: Trx[]): string[] {
   return Array.from(new Set(trx.map((t) => t.tanggal.slice(0, 7)))).sort().reverse();
 }
 
+/**
+ * Baris pendukung hanya dipakai untuk melatih model prediksi. Baris ini bukan
+ * transaksi nyata, sehingga tidak boleh masuk saldo, KPI, grafik, audit, atau
+ * pemilih bulan keuangan.
+ */
+export function isFinanceRow(t: Trx): boolean {
+  return t.sumber !== "pendukung";
+}
+
+export function financeRows(trx: Trx[]): Trx[] {
+  return trx.filter(isFinanceRow);
+}
+
+export function financeMonthsOf(trx: Trx[]): string[] {
+  return monthsOf(financeRows(trx));
+}
+
 export function lastDayOf(month: string): number {
   const [year, m] = month.split("-").map(Number);
   return new Date(year, m, 0).getDate();
@@ -61,9 +78,17 @@ export function summarizeMonth(trx: Trx[], month: string) {
 }
 
 /**
- * Bulan asli pertama menjadi batas mutasi pendukung. pendukung September dipakai model
- * tetapi tidak boleh menggeser saldo acuan Oktober; pendukung November tetap ikut
- * dihitung karena berada setelah bulan asli pertama.
+ * Ringkasan khusus tampilan keuangan: hanya transaksi nyata (tanpa baris
+ * pendukung). Prediksi tetap memakai `summarizeMonth`/`monthlySummaries` yang
+ * membaca seluruh baris karena butuh riwayat tambahan untuk berlatih.
+ */
+export function summarizeFinance(trx: Trx[], month: string) {
+  return summarizeMonth(financeRows(trx), month);
+}
+
+/**
+ * Bulan asli pertama (tanpa data pendukung), dipakai sebagai batas informasi
+ * data model dan penanda bulan referensi saldo.
  */
 export function bulanAsliPertama(trx: Trx[]): string {
   const bulan = trx
@@ -75,11 +100,12 @@ export function bulanAsliPertama(trx: Trx[]): string {
 
 export function saldoAkun(state: AppState, akunId: AkunId, asOf: string): number {
   const akun = state.akun.find((a) => a.id === akunId);
-  const awalAsli = bulanAsliPertama(state.trx);
+  const awalData = bulanAsliPertama(state.trx);
   let value = akun?.saldoAwal ?? 0;
   for (const t of state.trx) {
     if (t.tanggal > asOf) continue;
-    if (t.sumber === "pendukung" && awalAsli && t.tanggal.slice(0, 7) < awalAsli) continue;
+    // Mutasi bulan sebelum saldo awal tercatat tidak menggeser saldo.
+    if (t.sumber === "pendukung" && awalData && t.tanggal.slice(0, 7) < awalData) continue;
     if (akunOf(t.metode) !== akunId) continue;
     value += t.tipe === "Masuk" ? t.nominal : -t.nominal;
   }
@@ -96,6 +122,18 @@ export function saldoPerAkun(state: AppState, asOf: string): Record<AkunId, numb
 
 export function totalSaldo(state: AppState, asOf: string): number {
   return Object.values(saldoPerAkun(state, asOf)).reduce((a, b) => a + b, 0);
+}
+
+export function previousMonth(month: string): string {
+  const [year, m] = month.split("-").map(Number);
+  const date = new Date(year, m - 2, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+/** Saldo total tepat sebelum awal bulan tertentu (dasar jembatan rekonsiliasi). */
+export function totalSaldoBefore(state: AppState, month: string): number {
+  if (!month) return 0;
+  return totalSaldo(state, endOfMonth(previousMonth(month)));
 }
 
 export interface CatTotal {
@@ -265,7 +303,7 @@ export function bulanReferensi(trx: Trx[]): string {
 }
 
 export function averageMonthlyNet(trx: Trx[]): number {
-  const summaries = monthlySummaries(trx);
+  const summaries = monthlySummaries(financeRows(trx));
   if (!summaries.length) return 0;
   return summaries.reduce((a, s) => a + s.net, 0) / summaries.length;
 }

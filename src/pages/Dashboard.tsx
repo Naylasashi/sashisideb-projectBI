@@ -26,6 +26,7 @@ import {
 } from "recharts";
 import { useStore } from "../lib/store";
 import {
+  bulanAsliPertama,
   categoryTotals,
   cumulativeSeries,
   dailySeries,
@@ -34,6 +35,7 @@ import {
   saldoPerAkun,
   savingsSummary,
   summarizeMonth,
+  totalSaldoBefore,
 } from "../lib/calc";
 import {
   axisRupiah,
@@ -87,9 +89,21 @@ export function Dashboard({
     () => summarizeMonth(state.trx, activeMonth),
     [state.trx, activeMonth],
   );
+  // Jembatan rekonsiliasi hanya tampil untuk bulan yang sudah punya saldo awal
+  // tercatat, agar saldo awal + mutasi selalu sama dengan saldo akhir.
+  const awalData = useMemo(() => bulanAsliPertama(state.trx), [state.trx]);
+  const showBridge = Boolean(awalData) && Boolean(activeMonth) && activeMonth >= awalData;
   const asOf = activeMonth ? endOfMonth(activeMonth) : "";
   const saldo = useMemo(() => saldoPerAkun(state, asOf), [state, asOf]);
   const totalSaldo = saldo.mandiri + saldo.gopay + saldo.seabank;
+  const saldoAwalBulan = useMemo(
+    () => totalSaldoBefore(state, activeMonth),
+    [state, activeMonth],
+  );
+  const transferNet = summary.transferIn - summary.transferOut;
+  const titipanNet = summary.titipanIn - summary.titipanOut;
+  const adjNet = summary.adjIn - summary.adjOut;
+  const bridgeClosing = saldoAwalBulan + summary.income - summary.expense + transferNet + titipanNet + adjNet;
   const savings = useMemo(() => savingsSummary(state, asOf), [state, asOf]);
 
   const incomeCats = useMemo(
@@ -171,21 +185,21 @@ export function Dashboard({
         <StatCard
           label="Saldo GoPay"
           value={rupiah(saldo.gopay)}
-          sub="Estimasi dari mutasi"
+          sub="Dihitung dari mutasi tercatat"
           icon={Smartphone}
           tone="sky"
         />
         <StatCard
           label="Saldo Bank Mandiri"
           value={rupiah(saldo.mandiri)}
-          sub="Sesuai rekening koran"
+          sub="Mengikuti rekening koran"
           icon={Landmark}
           tone="indigo"
         />
         <StatCard
           label="Saldo SeaBank"
           value={rupiah(saldo.seabank)}
-          sub="Saldo akhir dikonfirmasi Rp0"
+          sub="Saldo acuan terkonfirmasi"
           icon={Landmark}
           tone="teal"
         />
@@ -232,6 +246,69 @@ export function Dashboard({
           progressTone="amber"
         />
       </div>
+
+      {/* Jembatan rekonsiliasi saldo */}
+      {showBridge && (
+      <Card className="p-4 sm:p-5">
+        <SectionHeader
+          icon={Scale}
+          title="Jembatan saldo bulan ini"
+          desc={`Saldo awal ${monthLabel(activeMonth)} + seluruh mutasi = saldo akhir ${dateLabel(asOf)}.`}
+          action={
+            <Badge tone={Math.abs(bridgeClosing - totalSaldo) < 1 ? "emerald" : "rose"}>
+              {Math.abs(bridgeClosing - totalSaldo) < 1 ? "Cocok" : "Selisih"}
+            </Badge>
+          }
+        />
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+          <div className="space-y-1.5 text-[12px]">
+            {[
+              ["Saldo awal bulan", saldoAwalBulan, "text-slate-700"],
+              ["+ Pemasukan", summary.income, "text-emerald-600"],
+              ["− Pengeluaran", -summary.expense, "text-rose-600"],
+              ["+ Transfer internal (masuk − keluar)", transferNet, "text-slate-700"],
+              ["+ Dana titipan (masuk − keluar)", titipanNet, "text-amber-700"],
+              ...(adjNet !== 0
+                ? [["+ Penyesuaian (masuk − keluar)", adjNet, "text-violet-700"]] as const
+                : []),
+            ].map(([label, value, tone]) => (
+              <div
+                key={String(label)}
+                className="flex items-center justify-between gap-3 border-b border-slate-100 pb-1.5"
+              >
+                <span className="text-slate-600">{String(label)}</span>
+                <span className={cn("num font-medium", tone as string)}>
+                  {Number(value) < 0 ? "−" : "+"}
+                  {rupiah(Math.abs(Number(value)))}
+                </span>
+              </div>
+            ))}
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <span className="font-semibold text-slate-800">= Saldo akhir (hitung)</span>
+              <span className="num font-semibold text-slate-900">{rupiah(bridgeClosing)}</span>
+            </div>
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-slate-600">Saldo akhir (aplikasi)</span>
+              <span className="num font-semibold text-slate-900">{rupiah(totalSaldo)}</span>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <InfoNote tone={transferNet === 0 ? "slate" : "amber"} icon={Scale}>
+              {transferNet === 0 ? (
+                "Transfer internal seimbang, sehingga tidak menggeser saldo total."
+              ) : (
+                <>
+                  Transfer internal bersih{" "}
+                  <strong>{transferNet > 0 ? "+" : "−"}{rupiah(Math.abs(transferNet))}</strong>{" "}
+                  berasal dari transfer masuk yang belum punya catatan keluar di data. Nilai ini
+                  menjelaskan kenaikan saldo tanpa menambah pemasukan.
+                </>
+              )}
+            </InfoNote>
+          </div>
+        </div>
+      </Card>
+      )}
 
       {/* Kartu harian */}
       <Card className="p-4 sm:p-5">
@@ -307,7 +384,7 @@ export function Dashboard({
           ))}
         </div>
         <p className="mt-1 text-[10px] text-slate-400">
-          Transfer internal, dana titipan, dan penyesuaian tidak dihitung sebagai pemasukan/pengeluaran.
+          Transfer internal dan dana titipan tidak dihitung sebagai pemasukan/pengeluaran.
         </p>
       </Card>
 

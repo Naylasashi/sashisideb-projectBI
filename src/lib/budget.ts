@@ -64,12 +64,19 @@ export interface AdaptivePlan {
 }
 
 /**
- * Urutan dana darurat: surplus → keinginan yang bisa ditunda → target
- * tabungan → tambahan pemasukan. Angka dibulatkan agar mudah dibaca.
+ * Urutan dana darurat: surplus di atas target → keinginan yang bisa ditunda →
+ * target tabungan → tambahan pemasukan. Surplus dan tabungan tidak dihitung
+ * dua kali: dana yang benar-benar tersedia dibatasi oleh surplus aktual
+ * (`savingsAfter`), lalu dipilah menjadi kelebihan di atas target dan target
+ * itu sendiri. Angka dibulatkan agar mudah dibaca.
  */
 export function adaptivePlan(shock: number, result: OptimizeResult): AdaptivePlan {
   const need = Math.max(0, Math.round(shock));
-  const surplusAvailable = Math.max(0, Math.round(result.savingsAfter));
+  const savingsAfter = Math.max(0, Math.round(result.savingsAfter));
+  const targetSavings = Math.max(0, Math.round(result.targetSavings));
+
+  // Hanya kelebihan di atas target yang benar-benar "bebas".
+  const surplusAvailable = Math.max(0, savingsAfter - targetSavings);
   const wantsAvailable = Math.max(
     0,
     Math.round(
@@ -78,7 +85,9 @@ export function adaptivePlan(shock: number, result: OptimizeResult): AdaptivePla
         .reduce((acc, row) => acc + row.after, 0),
     ),
   );
-  const savingsAvailable = Math.max(0, Math.round(result.targetSavings));
+  // Bagian tabungan yang boleh ditunda tidak boleh melebihi tabungan aktual,
+  // supaya surplus + tabungan <= savingsAfter (tidak dobel).
+  const savingsAvailable = Math.min(targetSavings, savingsAfter);
 
   let sisa = need;
   const steps: AdaptiveStep[] = [];
@@ -97,8 +106,8 @@ export function adaptivePlan(shock: number, result: OptimizeResult): AdaptivePla
 
   ambil(
     "surplus",
-    "Pakai surplus bulan ini",
-    "Sisa hasil optimasi dipakai lebih dulu sebelum memotong apa pun.",
+    "Pakai surplus di atas target",
+    "Kelebihan tabungan di atas target bulan ini dipakai lebih dulu.",
     "emerald",
     surplusAvailable,
   );

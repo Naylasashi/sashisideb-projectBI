@@ -70,6 +70,23 @@ export interface Profile {
   updatedAt?: string;
 }
 
+/**
+ * Konfigurasi model optimasi yang terakhir dipakai. Disimpan agar halaman
+ * Adaptability memakai basis yang sama dengan Optimasi (read-only) dan tidak
+ * pernah mengubah pengaturan aslinya.
+ */
+export interface OptimizeConfig {
+  targetPct: number;
+  wantCapPct: number;
+  incomeDeltaPct: number;
+}
+
+export const DEFAULT_OPTIMIZE_CONFIG: OptimizeConfig = {
+  targetPct: 20,
+  wantCapPct: 50,
+  incomeDeltaPct: 0,
+};
+
 export interface AppState {
   version: number;
   trx: Trx[];
@@ -77,6 +94,7 @@ export interface AppState {
   targets: Target[];
   needWant: Record<string, NeedWant>;
   profile: Profile;
+  optimize?: OptimizeConfig;
 }
 
 export const METODE_LIST: Metode[] = [

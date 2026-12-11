@@ -1,8 +1,8 @@
 # SASHI SIDE B
 
 **PERSONAL FINANCE ARCHIEVE** — arsip keuangan pribadi untuk mencatat transaksi,
-memantau saldo, mengelola target tabungan, menyusun anggaran, dan membandingkan dua
-metode prediksi pengeluaran.
+memantau saldo, mengelola target tabungan, menyusun anggaran, membandingkan dua
+metode prediksi pengeluaran, dan menyimulasikan pengeluaran tak terduga.
 
 Aplikasi web ini adalah deliverable utama Proyek Kecerdasan Bisnis Semester 5.
 Workbook Tableau disertakan sebagai artefak statis terpisah dan tidak terhubung ke
@@ -32,7 +32,7 @@ npm run preview
 | `#/tabungan` | Target tabungan, alokasi nyata, kekurangan, dan rencana pencapaian |
 | `#/prediksi` | Prediksi moving average dan regresi linear untuk bulan berikutnya |
 | `#/optimasi` | Porsi anggaran per kategori, batas potong, dan uji alokasi |
-| `#/adaptif` | Rencana dana saat pengeluaran tak terduga, terpisah dari Optimasi |
+| `#/adaptability` | Simulasi pengeluaran tak terduga dan preview penyesuaian Optimasi |
 | `#/audit` | Rekonsiliasi saldo, identitas arus kas, duplikat, ekspor JSON, reset |
 | `#/profil` | Data diri dan foto profil |
 
@@ -45,8 +45,10 @@ yang dapat dibuka dari menu atau avatar di header.
 
 KPI pemasukan, pengeluaran, saldo tiap akun, total saldo, tabungan, dan progres
 target. Dilengkapi kartu arus kas harian, donut kategori, klasifikasi
-Kebutuhan/Keinginan yang dapat diubah, grafik harian, grafik kumulatif, dan tabel
-transaksi.
+Kebutuhan/Keinginan yang dapat diubah, grafik harian, grafik kumulatif, tabel
+transaksi, dan **jembatan saldo** (`saldo awal + pemasukan − pengeluaran + transfer
+neto + titipan neto = saldo akhir`). Semua angka keuangan dihitung dari transaksi
+yang tercatat pada bulan yang dipilih.
 
 ### Transaksi
 
@@ -81,27 +83,47 @@ disisihkan lebih dulu, sehingga porsi yang dapat dibelanjakan adalah
 `100% − target tabungan`. Tersedia tombol porsi aktual, bagi rata, dan penyeimbang
 pembulatan. Model memotong kategori keinginan secara proporsional tanpa menyentuh
 kebutuhan. Grafik menampilkan anggaran, aktual, dan hasil sesudah optimasi.
+Pengaturan target, batas potong, dan perubahan pemasukan disimpan otomatis agar
+Adaptability memakai basis yang sama.
 
-### Adaptif
+### Adaptability
 
-Halaman terpisah untuk pengeluaran tak terduga. Urutan pendanaan: surplus optimasi →
-keinginan yang ditunda → setoran tabungan yang ditunda → tambahan dana bila masih
-kurang. Setiap langkah menampilkan nominal, batang tertutup, dan status. Tidak ada
-transaksi yang diubah.
+Model ketiga setelah Prediksi dan Optimasi. Halaman ini membaca konfigurasi Optimasi
+(target tabungan, batas potong keinginan, perubahan pemasukan) secara **read-only**,
+lalu menguji satu skenario pengeluaran tak terduga berisi nama, nominal, kategori,
+deskripsi, dan periode opsional.
+
+Saat belum ada skenario, halaman berada di mode normal tanpa kartu simulasi. Setelah
+skenario ditambahkan, muncul dua kartu: **Detail pengeluaran tak terduga** dan
+**Preview Adaptasi Optimasi**. Preview menampilkan perbandingan sebelum/sesudah untuk
+pengeluaran, tabungan bersih, dan rasio; komposisi dana; penyesuaian target tabungan;
+perkiraan saldo akhir (saldo aktual dikurangi nominal simulasi); serta rekomendasi
+prioritas:
+
+1. Pakai surplus di atas target tabungan.
+2. Tunda pengeluaran keinginan yang masih tersisa.
+3. Tunda setoran tabungan tanpa menghapus target.
+4. Cari tambahan dana bila tiga langkah sebelumnya belum cukup.
+
+Simulasi hanya pratinjau: tidak mengubah konfigurasi Optimasi, tidak membuat transaksi,
+tidak menggeser saldo/riwayat, dan tidak diterapkan otomatis. Membatalkan atau
+mengembalikan ke mode normal menghapus seluruh kartu simulasi.
 
 ### Audit & Rekonsiliasi
 
-Kecocokan saldo per akun, identitas arus kas, pemeriksaan duplikat, baris
-penyesuaian, ekspor JSON, dan reset data. Reset mempertahankan profil dan foto.
+Kecocokan saldo per akun, identitas arus kas, pemeriksaan duplikat, ekspor JSON,
+dan reset data. Reset mempertahankan profil dan foto.
 
 ## Data
 
-Data utama berasal dari `keuangan-oktober.pdf`: 65 transaksi Oktober 2026. Satu
-setoran tunai Rp600.000 dipecah menjadi Rp400.000 dana titipan dan Rp200.000 uang
-jajan. Tujuh baris penyesuaian rekonsiliasi ditambahkan agar saldo tiap akun cocok
-dengan rekening; baris ini memengaruhi saldo, bukan pemasukan/pengeluaran.
+Data utama berasal dari `keuangan-oktober.pdf`: 65 baris transaksi Oktober 2026.
+Satu setoran tunai Rp600.000 dipecah menjadi Rp400.000 dana titipan dan Rp200.000
+uang jajan sesuai klarifikasi. Baris non-transfer dipertahankan utuh; transfer
+internal antar rekening diringkas menjadi pasangan seimbang (keluar = masuk) agar
+saldo tidak bertambah tanpa sumber dana. Tidak ada baris penyesuaian rekonsiliasi
+buatan.
 
-Angka acuan Oktober 2026:
+Angka acuan Oktober 2026 (dari transaksi yang tercatat):
 
 | Pos | Nilai |
 | --- | ---: |
@@ -109,26 +131,29 @@ Angka acuan Oktober 2026:
 | Pengeluaran | Rp960.000 |
 | Selisih bulan | +Rp40.000 |
 | Rasio pengeluaran | 96% |
-| Total saldo | Rp187.755 |
-| Tabungan | Rp357.944 dari target Rp4.000.000 (8,95%) |
+| Total saldo | Rp211.937 |
+| Target tabungan | Rp4.000.000 (alokasi Rp300.000, 7,5%) |
 
 | Akun | Saldo awal | Masuk | Keluar | Saldo akhir |
 | --- | ---: | ---: | ---: | ---: |
-| Bank Mandiri | Rp170.734 | Rp1.462.000 | Rp1.544.979 | Rp87.755 |
-| GoPay | Rp0 | Rp1.278.479 | Rp1.178.479 | Rp100.000 |
-| SeaBank | Rp1.203 | Rp393.097 | Rp394.300 | Rp0 |
+| Bank Mandiri | Rp170.734 | Rp1.397.000 | Rp1.382.465 | Rp185.269 |
+| GoPay | Rp0 | Rp703.000 | Rp690.535 | Rp12.465 |
+| SeaBank | Rp1.203 | Rp370.000 | Rp357.000 | Rp14.203 |
 
-September 2026 (12 baris) dan November 2026 (15 baris) adalah data pendukung model,
-bukan transaksi dari PDF. Keduanya dipakai agar moving average dan regresi linear
-memiliki riwayat tiga bulan (September–November). Desember tidak diisi karena catatan
-bulan tersebut belum selesai dan tidak dipakai sebagai uji akurasi. September tidak
-menggeser saldo acuan Oktober; November berada setelah bulan asli pertama sehingga
-tetap ikut mutasi saldo.
+September 2026 (12 baris) menjadi saldo awal yang tercatat, sedangkan November 2026
+(15 baris) dipakai sebagai riwayat tambahan untuk moving average dan regresi linear.
+Pemasukan dan pengeluaran November ikut menggeser saldo dari Oktober ke November.
+Desember tidak diisi karena catatan bulan tersebut belum selesai dan tidak dipakai
+sebagai uji akurasi. Transfer internal selalu berpasangan (keluar = masuk) sehingga
+tidak menambah saldo.
 
-State lama di `localStorage` dimigrasikan otomatis: sumber data lama dinormalisasi
-ke `pendukung`, data pendukung September dilengkapi per bulan bila belum ada, dan baris
-pendukung Desember lama dibuang. Transaksi Desember yang benar-benar dicatat manual
-atau diimpor tetap dipertahankan. Kunci penyimpanan tetap `pfd.state.v3`.
+State lama di `localStorage` dimigrasikan otomatis: transfer internal lama yang tidak
+berpasangan diganti dengan transfer berpasangan, saldo acuan akun diselaraskan, data
+September dilengkapi per bulan bila belum ada, baris pendukung Desember lama dibuang,
+dan baris penyesuaian rekonsiliasi bawaan seed (`adj-*`) dihapus. Alokasi contoh
+`alok-001` juga dibuang, lalu target tabungan bawaan diisi alokasi Rp300.000 tanpa
+catatan. Transaksi manual atau impor tetap dipertahankan. Kunci penyimpanan tetap
+`pfd.state.v3`; konfigurasi Optimasi disimpan di `state.optimize`.
 
 ## Format impor CSV
 
@@ -202,28 +227,28 @@ node tools/build-tableau-workbook.mjs --packaged
 ```
 
 Angka acuan yang harus muncul di **Ringkasan Oktober 2026**: pemasukan
-Rp1.000.000, pengeluaran Rp960.000, selisih +Rp40.000, total saldo Rp187.755,
-progres tabungan 8,95%, dan status rekonsiliasi cocok. Dashboard prediksi memuat MA3
-Rp880.000 (turun Rp80.000 atau 8,33% dari November) dan regresi linear Rp1.120.000
-(naik Rp160.000 atau 16,67%). Prediksi bukan laporan keuangan dan tidak menimpa angka
-aktual.
+Rp1.000.000, pengeluaran Rp960.000, selisih +Rp40.000, total saldo Rp211.937,
+progres tabungan 7,5% (alokasi Rp300.000 dari target Rp4.000.000), dan status
+rekonsiliasi cocok.
+Prediksi menampilkan MA Rp880.000 dan regresi linear Rp1.120.000 untuk Desember 2026
+sebagai estimasi (belum dibandingkan dengan aktual).
 
 ## Struktur
 
 ```
 src/
-  data/seed.ts          data awal Oktober + data pendukung September/November + akun
+  data/seed.ts          data awal September–November + akun
   lib/calc.ts           saldo, ringkasan, seri harian/kumulatif, duplikat
   lib/store.tsx         state global, persistensi, migrasi, profil
   lib/csv.ts            parser, validasi, dedupe, ekspor, template
   lib/image.ts          kompresi foto profil menjadi JPEG data URL
   lib/optimize.ts       model optimasi alokasi pengeluaran
-  lib/budget.ts         porsi anggaran + rencana dana adaptif
+  lib/budget.ts         porsi anggaran + rencana dana Adaptability
   lib/goal.ts           kebutuhan tabungan per hari/bulan + estimasi tanggal
   lib/predict.ts        moving average dan regresi linear untuk prediksi
   components/           Layout, ui, charts, TransactionTable, Profile
   pages/                Welcome, Dashboard, Transactions, Savings, Predict,
-                        Optimize, Adaptive, Audit, ProfilePage
+                        Optimize, Adaptability, Audit, ProfilePage
 tools/                  generator data/workbook Tableau + panduan PDF
 docs/                   Panduan-Personal-Finance-Dashboard.pdf
 tableau/                workbook dan CSV artefak terpisah

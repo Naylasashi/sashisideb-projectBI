@@ -12,8 +12,9 @@ import {
 import { useStore } from "../lib/store";
 import { optimize } from "../lib/optimize";
 import { adaptivePlan } from "../lib/budget";
-import { summarizeMonth } from "../lib/calc";
+import { endOfMonth, summarizeMonth, totalSaldo } from "../lib/calc";
 import { monthLabel, percent, rupiah } from "../lib/format";
+import { DEFAULT_OPTIMIZE_CONFIG } from "../types";
 import {
   Badge,
   Btn,
@@ -35,10 +36,13 @@ const ADAPTIVE_COLOR: Record<string, string> = {
   rose: "#7b2434",
 };
 
-export function Adaptive() {
+export function Adaptability() {
   const { state, month } = useStore();
-  const [targetPct, setTargetPct] = useState(DEFAULT_TARGET_PCT);
-  const [wantCapPct, setWantCapPct] = useState(DEFAULT_WANT_CAP_PCT);
+  const config = state.optimize ?? DEFAULT_OPTIMIZE_CONFIG;
+  // Asumsi awal dibaca dari Optimasi (read-only). Pengguna masih bisa mengubah
+  // nilai uji di halaman ini tanpa menulis balik ke konfigurasi Optimasi.
+  const [targetPct, setTargetPct] = useState(config.targetPct ?? DEFAULT_TARGET_PCT);
+  const [wantCapPct, setWantCapPct] = useState(config.wantCapPct ?? DEFAULT_WANT_CAP_PCT);
   const [shockInput, setShockInput] = useState("");
 
   const summary = useMemo(() => summarizeMonth(state.trx, month), [state.trx, month]);
@@ -58,12 +62,73 @@ export function Adaptive() {
   const shock = Number(shockInput.replace(/[^\d]/g, "")) || 0;
   const adaptive = useMemo(() => adaptivePlan(shock, result), [shock, result]);
 
+  const asOf = month ? endOfMonth(month) : "";
+  const saldo = useMemo(() => totalSaldo(state, asOf), [state, asOf]);
+
+  // Nilai pratinjau memakai satu basis bilangan bulat supaya
+  // pemasukan = pengeluaran + tabungan tetap konsisten.
+  const baseIncome = Math.round(result.income);
+  const baseExpense = Math.max(0, Math.round(result.expenseAfter));
+  const baseSavings = baseIncome - baseExpense;
+  const baseRatio = baseIncome > 0 ? (baseExpense / baseIncome) * 100 : 0;
+  const shockValue = Math.round(adaptive.shock);
+  const wantsUsed = adaptive.steps.find((s) => s.id === "wants")?.amount ?? 0;
+  const savingsUsed = adaptive.steps.find((s) => s.id === "savings")?.amount ?? 0;
+  const adaptedExpense = Math.max(0, baseExpense + shockValue - wantsUsed);
+  const adaptedSavings = baseIncome - adaptedExpense;
+  const adaptedRatio = baseIncome > 0 ? (adaptedExpense / baseIncome) * 100 : 0;
+  const estimatedBalance = saldo - shockValue;
+  const targetAfter = Math.max(0, Math.round(result.targetSavings) - savingsUsed);
+
+  const beforeAfter: {
+    label: string;
+    before: string;
+    after: string;
+    delta: string;
+    tone: "emerald" | "rose" | "slate";
+  }[] = [
+    {
+      label: "Pemasukan bulanan",
+      before: rupiah(baseIncome),
+      after: rupiah(baseIncome),
+      delta: "tetap",
+      tone: "slate",
+    },
+    {
+      label: "Pengeluaran bulan ini",
+      before: rupiah(baseExpense),
+      after: rupiah(adaptedExpense),
+      delta: `${adaptedExpense >= baseExpense ? "+" : "−"}${rupiah(
+        Math.abs(adaptedExpense - baseExpense),
+      )}`,
+      tone: adaptedExpense > baseExpense ? "rose" : "emerald",
+    },
+    {
+      label: "Tabungan bersih",
+      before: rupiah(baseSavings),
+      after: rupiah(adaptedSavings),
+      delta: `${adaptedSavings >= baseSavings ? "+" : "−"}${rupiah(
+        Math.abs(adaptedSavings - baseSavings),
+      )}`,
+      tone: adaptedSavings < baseSavings ? "rose" : "emerald",
+    },
+    {
+      label: "Rasio pengeluaran",
+      before: percent(baseRatio),
+      after: percent(adaptedRatio),
+      delta: `${adaptedRatio >= baseRatio ? "+" : "−"}${percent(
+        Math.abs(adaptedRatio - baseRatio),
+      )}`,
+      tone: adaptedRatio > baseRatio ? "rose" : "emerald",
+    },
+  ];
+
   return (
     <div className="page-enter space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="font-zine text-[10px] font-bold uppercase tracking-[0.18em] text-burnt-700">
-            Model adaptif
+            Model ketiga · Adaptability
           </p>
           <h2 className="font-editorial mt-1 text-2xl font-bold tracking-tight text-ink-900">
             Rencana saat pengeluaran tak terduga
@@ -90,7 +155,7 @@ export function Adaptive() {
       </div>
 
       <InfoNote tone="slate" icon={Info} title="Halaman terpisah dari Optimasi">
-        Optimasi menyusun anggaran bulanan. Halaman Adaptif memakai hasil anggaran itu
+        Optimasi menyusun anggaran bulanan. Halaman Adaptability memakai hasil anggaran itu
         sebagai titik awal, lalu menunjukkan urutan dana yang dipakai bila muncul biaya
         mendadak. Tidak ada transaksi yang diubah.
       </InfoNote>
@@ -349,10 +414,119 @@ export function Adaptive() {
         </Card>
       </div>
 
+      {/* Tambahan: pratinjau perbandingan rencana Optimasi sebelum & sesudah. */}
+      {adaptive.status !== "kosong" && (
+        <Card className="p-4 sm:p-5">
+          <SectionHeader
+            icon={Scale}
+            title="Preview Adaptasi Optimasi"
+            desc="Perbandingan rencana sebelum dan sesudah biaya tak terduga."
+            action={
+              <Badge tone={adaptive.uncovered === 0 ? "emerald" : "rose"}>
+                {adaptive.uncovered === 0 ? "Tertutup" : "Sebagian tertutup"}
+              </Badge>
+            }
+          />
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="overflow-hidden rounded-xl border border-ink-900/10">
+              <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 bg-bone-100/70 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-500">
+                <span>Pos</span>
+                <span className="w-20 text-right">Sebelum</span>
+                <span className="w-24 text-right">Sesudah</span>
+              </div>
+              {beforeAfter.map((row) => (
+                <div
+                  key={row.label}
+                  className="grid grid-cols-[1fr_auto_auto] items-center gap-2 border-t border-ink-900/8 px-3 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate text-[11.5px] text-slate-600">{row.label}</p>
+                    <p
+                      className={cn(
+                        "num mt-0.5 text-[10px] font-semibold",
+                        row.tone === "rose"
+                          ? "text-burgundy-700"
+                          : row.tone === "emerald"
+                            ? "text-olive-700"
+                            : "text-slate-400",
+                      )}
+                    >
+                      {row.delta}
+                    </p>
+                  </div>
+                  <span className="num w-20 text-right text-[12px] text-slate-500">
+                    {row.before}
+                  </span>
+                  <span className="num w-24 text-right text-[12.5px] font-semibold text-ink-900">
+                    {row.after}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-2">
+              <div className="rounded-xl border border-ink-900/10 bg-paper-50 p-3">
+                <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                  Penyesuaian target tabungan
+                </p>
+                <p className="num mt-1 text-sm font-semibold text-ink-900">
+                  {rupiah(result.targetSavings)} → {rupiah(targetAfter)}
+                </p>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                  {savingsUsed > 0
+                    ? `${rupiah(savingsUsed)} setoran ditunda sementara, bukan dihapus dari target.`
+                    : "Target tabungan tidak perlu ditunda pada skenario ini."}
+                </p>
+              </div>
+              <div
+                className={cn(
+                  "rounded-xl border p-3",
+                  estimatedBalance >= 0
+                    ? "border-ink-900/10 bg-paper-50"
+                    : "border-burgundy-700/25 bg-burgundy-700/[0.06]",
+                )}
+              >
+                <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-slate-400">
+                  Perkiraan saldo akhir
+                </p>
+                <p
+                  className={cn(
+                    "num mt-1 text-sm font-semibold",
+                    estimatedBalance >= 0 ? "text-ink-900" : "text-burgundy-700",
+                  )}
+                >
+                  {rupiah(estimatedBalance)}
+                </p>
+                <p className="mt-1 text-[10px] leading-relaxed text-slate-500">
+                  Saldo aktual {rupiah(saldo)} − simulasi {rupiah(shockValue)}.
+                </p>
+              </div>
+              <InfoNote
+                tone={adaptive.uncovered === 0 ? "emerald" : "rose"}
+                icon={adaptive.uncovered === 0 ? CheckCircle2 : AlertTriangle}
+              >
+                {adaptive.uncovered === 0 ? (
+                  <>
+                    Tertutup penuh dari dana yang tersedia. Tabungan bersih menjadi{" "}
+                    <strong>{rupiah(adaptedSavings)}</strong>.
+                  </>
+                ) : (
+                  <>
+                    Masih kurang <strong>{rupiah(adaptive.uncovered)}</strong>. Simulasi ini
+                    hanya pratinjau dan tidak membuat transaksi atau utang.
+                  </>
+                )}
+              </InfoNote>
+            </div>
+          </div>
+        </Card>
+      )}
+
       <Card className="p-4 sm:p-5">
         <SectionHeader
           icon={Info}
-          title="Cara kerja model adaptif"
+          title="Cara kerja Adaptability"
           desc="Aturan pengambilan keputusan yang bisa dijelaskan dan diuji ulang."
         />
         <div className="mt-4 grid gap-3 text-[11.5px] leading-relaxed text-slate-600 sm:grid-cols-2">

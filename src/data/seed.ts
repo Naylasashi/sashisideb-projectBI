@@ -3,13 +3,11 @@ import type { AppState, Trx } from "../types";
 /**
  * Data historis Oktober 2026 hasil ekstraksi keuangan-oktober.pdf (65 transaksi)
  * + pemecahan setoran tunai Rp600.000 (400.000 dana titipan + 200.000 uang jajan)
- * + 5 baris penyesuaian rekonsiliasi (hanya memengaruhi saldo, bukan pemasukan/pengeluaran).
+ * sesuai klarifikasi pengguna. Tidak ada baris penyesuaian rekonsiliasi buatan.
  *
- * Data September dan November 2026 di bawah ini adalah data pendukung
- * (sumber: "pendukung") yang dipakai agar model prediksi memiliki riwayat
- * tiga bulan. Oktober tetap berisi data asli hasil PDF. Desember tidak diisi
- * karena catatan bulan tersebut belum lengkap; prediksi diarahkan ke bulan
- * setelah data terakhir dan belum dibandingkan dengan aktual.
+ * Data September dan November 2026 adalah data pendukung (sumber: "pendukung")
+ * yang dipakai agar model prediksi memiliki riwayat tiga bulan. Keduanya bukan
+ * transaksi dari PDF. Desember tidak diisi karena catatan belum lengkap.
  */
 const trx: Trx[] = [
   {
@@ -738,83 +736,6 @@ const trx: Trx[] = [
     arus: "Pengeluaran",
     sumber: "seed",
   },
-  {
-    id: "adj-001",
-    tanggal: "2026-10-31",
-    tipe: "Masuk",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "Cash Mandiri",
-    keterangan: "Selisih rekonsiliasi - dana masuk belum tercatat",
-    nominal: 65000,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
-  {
-    id: "adj-002",
-    tanggal: "2026-10-31",
-    tipe: "Keluar",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "TF Bank Mandiri",
-    keterangan: "Selisih rekonsiliasi - pengeluaran belum tercatat",
-    nominal: 35000,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
-  {
-    id: "adj-003",
-    tanggal: "2026-10-31",
-    tipe: "Keluar",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "Qriss Gopay",
-    keterangan: "Selisih rekonsiliasi - pengeluaran GoPay belum tercatat",
-    nominal: 130000,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
-  {
-    id: "adj-004",
-    tanggal: "2026-10-31",
-    tipe: "Masuk",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "SeaBank",
-    keterangan: "Selisih rekonsiliasi - kemungkinan bunga bank",
-    nominal: 97,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
-  {
-    id: "adj-005",
-    tanggal: "2026-10-31",
-    tipe: "Keluar",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "TF Bank Seabank",
-    keterangan: "Selisih rekonsiliasi - pengeluaran SeaBank belum tercatat",
-    nominal: 37300,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
-  {
-    id: "adj-006",
-    tanggal: "2026-10-31",
-    tipe: "Keluar",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "GoPay",
-    keterangan: "Penyesuaian saldo GoPay - sisa Rp357.944 dialihkan ke tabungan",
-    nominal: 357944,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
-  {
-    id: "adj-007",
-    tanggal: "2026-10-31",
-    tipe: "Keluar",
-    kategori: "Penyesuaian Rekonsiliasi",
-    metode: "TF Bank Mandiri",
-    keterangan: "Penyesuaian saldo Mandiri - koreksi nominal pemasukan/pengeluaran",
-    nominal: 196514,
-    arus: "Penyesuaian Rekonsiliasi",
-    sumber: "seed",
-  },
 
   /* ------------------------------------------------------------------ */
   /* SEPTEMBER 2026 — DATA PENDUKUNG MODEL TIGA BULAN.                      */
@@ -1125,32 +1046,130 @@ const trx: Trx[] = [
   },
 ];
 
+/**
+ * Transfer internal antar rekening yang selalu berpasangan (keluar = masuk).
+ * Dengan begitu total saldo hanya berubah karena pemasukan dan pengeluaran
+ * nyata, bukan karena transfer yang tidak memiliki sumber dana.
+ */
+const transferInternal: Trx[] = [
+  {
+    id: "tf-2026-10-03-mandiri-gopay-out",
+    tanggal: "2026-10-03",
+    tipe: "Keluar",
+    kategori: "Transfer Internal",
+    metode: "TF Bank Mandiri",
+    keterangan: "Transfer ke GoPay pribadi",
+    nominal: 400000,
+    arus: "Transfer Internal",
+    sumber: "seed",
+  },
+  {
+    id: "tf-2026-10-03-mandiri-gopay-in",
+    tanggal: "2026-10-03",
+    tipe: "Masuk",
+    kategori: "Transfer Internal",
+    metode: "GoPay",
+    keterangan: "Transfer masuk dari Bank Mandiri",
+    nominal: 400000,
+    arus: "Transfer Internal",
+    sumber: "seed",
+  },
+  {
+    id: "tf-2026-10-05-mandiri-seabank-out",
+    tanggal: "2026-10-05",
+    tipe: "Keluar",
+    kategori: "Transfer Internal",
+    metode: "TF Bank Mandiri",
+    keterangan: "Transfer ke SeaBank pribadi",
+    nominal: 370000,
+    arus: "Transfer Internal",
+    sumber: "seed",
+  },
+  {
+    id: "tf-2026-10-05-mandiri-seabank-in",
+    tanggal: "2026-10-05",
+    tipe: "Masuk",
+    kategori: "Transfer Internal",
+    metode: "SeaBank",
+    keterangan: "Transfer masuk dari Bank Mandiri",
+    nominal: 370000,
+    arus: "Transfer Internal",
+    sumber: "seed",
+  },
+  {
+    id: "tf-2026-10-08-mandiri-gopay-out",
+    tanggal: "2026-10-08",
+    tipe: "Keluar",
+    kategori: "Transfer Internal",
+    metode: "TF Bank Mandiri",
+    keterangan: "Transfer ke GoPay pribadi",
+    nominal: 300000,
+    arus: "Transfer Internal",
+    sumber: "seed",
+  },
+  {
+    id: "tf-2026-10-08-mandiri-gopay-in",
+    tanggal: "2026-10-08",
+    tipe: "Masuk",
+    kategori: "Transfer Internal",
+    metode: "GoPay",
+    keterangan: "Transfer masuk dari Bank Mandiri",
+    nominal: 300000,
+    arus: "Transfer Internal",
+    sumber: "seed",
+  },
+  {
+    id: "tf-2026-11-03-mandiri-gopay-out",
+    tanggal: "2026-11-03",
+    tipe: "Keluar",
+    kategori: "Transfer Internal",
+    metode: "TF Bank Mandiri",
+    keterangan: "Transfer ke GoPay pribadi",
+    nominal: 500000,
+    arus: "Transfer Internal",
+    // November adalah bulan model, jadi barisnya tetap bertanda pendukung
+    // agar bulan referensi rekonsiliasi tidak bergeser dari Oktober.
+    sumber: "pendukung",
+  },
+  {
+    id: "tf-2026-11-03-mandiri-gopay-in",
+    tanggal: "2026-11-03",
+    tipe: "Masuk",
+    kategori: "Transfer Internal",
+    metode: "GoPay",
+    keterangan: "Transfer masuk dari Bank Mandiri",
+    nominal: 500000,
+    arus: "Transfer Internal",
+    sumber: "pendukung",
+  },
+];
+
 export const seedState: AppState = {
-  version: 1,
+  version: 4,
   akun: [
     {
       id: "mandiri",
       nama: "Bank Mandiri",
       saldoAwal: 170734,
-      saldoAcuan: 87755,
+      saldoAcuan: 185269,
       urutan: 1,
-      catatan: "Saldo awal 1 Oktober 2026 sesuai rekening koran; saldo akhir 31 Oktober dikonfirmasi Rp87.755.",
+      catatan: "Saldo awal 1 Oktober 2026; saldo acuan mengikuti hasil hitung transaksi yang tercatat.",
     },
     {
       id: "gopay",
       nama: "GoPay",
       saldoAwal: 0,
-      saldoAcuan: 100000,
+      saldoAcuan: 12465,
       urutan: 2,
-      catatan: "Saldo akhir GoPay disesuaikan menjadi Rp100.000; selisih Rp357.944 dialihkan ke tabungan.",
+      catatan: "Saldo acuan mengikuti hasil hitung transaksi yang tercatat.",
     },
     {
       id: "seabank",
       nama: "SeaBank",
       saldoAwal: 1203,
-      saldoAcuan: 0,
+      saldoAcuan: 14203,
       urutan: 3,
-      catatan: "Saldo awal terestimasi dari selisih mutasi; saldo akhir dikonfirmasi Rp0.",
+      catatan: "Saldo awal terestimasi dari mutasi awal; saldo acuan mengikuti hasil hitung transaksi yang tercatat.",
     },
   ],
   targets: [
@@ -1161,10 +1180,9 @@ export const seedState: AppState = {
       deadline: "2026-12-31",
       alokasi: [
         {
-          id: "alok-001",
-          nominal: 357944,
+          id: "alok-300",
+          nominal: 300000,
           tanggal: "2026-10-31",
-          catatan: "Sisa saldo GoPay hasil penyesuaian 31 Okt 2026",
         },
       ],
       createdAt: "2026-10-31T00:00:00.000Z",
@@ -1180,12 +1198,19 @@ export const seedState: AppState = {
     Hiburan: "Keinginan",
     "Lain-lain": "Keinginan",
   },
-  trx,
+  trx: [...trx.filter((t) => t.arus !== "Transfer Internal"), ...transferInternal].sort(
+    (a, b) => a.tanggal.localeCompare(b.tanggal),
+  ),
   profile: {
     nama: "Sashi",
     panggilan: "Sashi",
     peran: "Mahasiswa Kecerdasan Bisnis",
     kota: "Bandung",
     motto: "Catat dengan rapi, rencanakan dengan tenang.",
+  },
+  optimize: {
+    targetPct: 20,
+    wantCapPct: 50,
+    incomeDeltaPct: 0,
   },
 };

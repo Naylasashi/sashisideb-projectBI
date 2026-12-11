@@ -59,10 +59,10 @@ export const NAV: NavItem[] = [
     desc: "Susun anggaran dan alokasi pengeluaran",
   },
   {
-    id: "adaptif",
-    label: "Adaptif",
+    id: "adaptability",
+    label: "Adaptability",
     icon: RefreshCw,
-    desc: "Rencana dana saat pengeluaran tak terduga",
+    desc: "Simulasi pengeluaran tak terduga (preview)",
   },
   {
     id: "audit",
@@ -82,7 +82,7 @@ export type PageId = (typeof NAV)[number]["id"];
 
 function Logo() {
   return (
-    <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink-900 bg-burnt-600 shadow-[2px_2px_0_var(--mustard-300)]">
+    <span className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-burnt-500 to-burgundy-700 shadow-sm">
       <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
         <circle cx="12" cy="12" r="8.4" stroke="rgba(253,250,243,.5)" strokeWidth="1" />
         <circle cx="12" cy="12" r="4.4" stroke="rgba(253,250,243,.8)" strokeWidth="1" />
@@ -107,7 +107,7 @@ function SidebarContent({
 
   return (
     <>
-      <div className="flex items-center gap-2.5 border-b-2 border-bone-100/15 px-4 py-5">
+      <div className="flex items-center gap-2.5 border-b border-bone-100/10 px-4 py-5">
         <Logo />
         <div className="min-w-0 flex-1">
           <button
@@ -115,7 +115,7 @@ function SidebarContent({
               onWelcome();
               onClose?.();
             }}
-            className="font-poster block max-w-full truncate text-left text-[18px] font-bold leading-none text-bone-50 hover:text-mustard-300"
+            className="font-poster block max-w-full truncate text-left text-[17px] font-bold leading-none text-bone-50 hover:text-mustard-300"
           >
             SASHI SIDE B
           </button>
@@ -123,7 +123,7 @@ function SidebarContent({
             Personal Finance Archieve
           </p>
         </div>
-        <span className="stamp hidden text-mustard-300 sm:inline-flex">Issue 05</span>
+        <span className="stamp hidden text-mustard-300 sm:inline-flex">Side B · 05</span>
         {onClose && (
           <button
             onClick={onClose}
@@ -180,8 +180,8 @@ function SidebarContent({
         })}
       </nav>
 
-      <div className="border-t-2 border-bone-100/10 p-3">
-        <div className="scrap !border-bone-100/25 !bg-bone-100/[0.05] p-3 !shadow-none">
+      <div className="border-t border-bone-100/10 p-3">
+        <div className="scrap !border-bone-100/12 !bg-bone-100/[0.05] p-3 !shadow-none">
           <div className="flex items-center gap-2">
             <span className="live-dot h-1.5 w-1.5 rounded-full bg-mustard-300" />
             <p className="font-zine text-[10px] font-bold uppercase tracking-[0.1em] text-bone-100">
@@ -324,7 +324,7 @@ export function Layout({
               <button
                 onClick={() => onNavigate("profil")}
                 className={cn(
-                  "grid h-9 w-9 place-items-center rounded-full border-2 border-ink-900 transition hover:ring-2 hover:ring-burnt-500",
+                  "grid h-9 w-9 place-items-center rounded-full border border-ink-900/15 transition hover:ring-2 hover:ring-burnt-500/50",
                   page === "profil" && "ring-2 ring-burnt-500",
                 )}
                 aria-label="Buka halaman profil"

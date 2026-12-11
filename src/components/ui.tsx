@@ -39,7 +39,7 @@ export function SectionHeader({
     <div className={cn("flex flex-wrap items-start justify-between gap-3", className)}>
       <div className="flex items-start gap-3">
         {Icon && (
-          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-md border border-ink-900 bg-burgundy-700 text-bone-50 shadow-[2px_2px_0_#241f1c]">
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-ink-900 text-bone-50 shadow-sm">
             <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
           </span>
         )}
@@ -180,7 +180,7 @@ export function Modal({
           wide ? "sm:max-w-3xl" : "sm:max-w-lg",
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b-2 border-ink-900 bg-bone-100 px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-ink-900/10 bg-paper-50 px-5 py-4">
           <div>
             <h3 className="font-editorial text-base font-bold tracking-tight text-ink-900">
               {title}
@@ -189,7 +189,7 @@ export function Modal({
           </div>
           <button
             onClick={onClose}
-            className="btn-zine grid h-8 w-8 place-items-center rounded-md bg-bone-50 text-ink-900"
+            className="grid h-8 w-8 place-items-center rounded-lg bg-bone-100 text-ink-900 transition-colors hover:bg-bone-200"
             aria-label="Tutup"
           >
             <X className="h-4 w-4" />
@@ -197,7 +197,7 @@ export function Modal({
         </div>
         <div className="scroll-thin overflow-y-auto px-5 py-4">{children}</div>
         {footer && (
-          <div className="flex justify-end gap-2 border-t-2 border-ink-900 bg-bone-100 px-5 py-3">
+          <div className="flex justify-end gap-2 border-t border-ink-900/10 bg-paper-50 px-5 py-3">
             {footer}
           </div>
         )}
@@ -328,7 +328,7 @@ export function StatCard({
     <div
       className={cn(
         "card relative overflow-hidden p-4 sm:p-5",
-        highlight && "border-ink-900 bg-ink-900 text-bone-50",
+        highlight && "card-dark text-bone-50",
       )}
     >
       {highlight && (
@@ -361,8 +361,8 @@ export function StatCard({
         {Icon && (
           <span
             className={cn(
-              "grid h-9 w-9 shrink-0 place-items-center rounded-md border border-ink-900/30 shadow-[1px_1px_0_#241f1c]",
-              highlight ? "border-bone-50/20 bg-bone-50/10 text-burnt-400" : ICON_TONE[tone],
+              "grid h-9 w-9 shrink-0 place-items-center rounded-xl shadow-sm",
+              highlight ? "bg-bone-50/10 text-burnt-400" : ICON_TONE[tone],
             )}
           >
             <Icon className="h-4.5 w-4.5" strokeWidth={1.9} />
@@ -396,7 +396,7 @@ export function EmptyState({
 }) {
   return (
     <div className="flex flex-col items-center justify-center px-6 py-12 text-center">
-      <span className="grid h-12 w-12 place-items-center rounded-md border border-ink-900 bg-bone-200 text-burgundy-700 shadow-[2px_2px_0_#241f1c]">
+      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-bone-100 text-burgundy-700">
         <Icon className="h-5 w-5" />
       </span>
       <h3 className="font-editorial mt-4 text-sm font-bold text-ink-900">{title}</h3>
@@ -418,17 +418,17 @@ export function InfoNote({
   icon?: LucideIcon;
 }) {
   const bg: Record<Tone, string> = {
-    emerald: "border-ink-900 bg-olive-600/15 text-ink-900",
-    rose: "border-ink-900 bg-burgundy-700/12 text-ink-900",
-    slate: "border-ink-900 bg-bone-100 text-ink-900",
-    amber: "border-ink-900 bg-burnt-500/14 text-ink-900",
-    violet: "border-ink-900 bg-navy-700/12 text-ink-900",
-    sky: "border-ink-900 bg-navy-500/14 text-ink-900",
-    teal: "border-ink-900 bg-navy-500/14 text-ink-900",
-    indigo: "border-ink-900 bg-navy-900/12 text-ink-900",
+    emerald: "border-olive-600/25 bg-olive-600/10 text-ink-900",
+    rose: "border-burgundy-700/20 bg-burgundy-700/8 text-ink-900",
+    slate: "border-ink-900/12 bg-bone-100 text-ink-900",
+    amber: "border-burnt-500/28 bg-burnt-500/10 text-ink-900",
+    violet: "border-navy-700/20 bg-navy-700/8 text-ink-900",
+    sky: "border-navy-500/24 bg-navy-500/10 text-ink-900",
+    teal: "border-navy-500/24 bg-navy-500/10 text-ink-900",
+    indigo: "border-navy-900/20 bg-navy-900/8 text-ink-900",
   };
   return (
-    <div className={cn("rounded-md border-2 px-3.5 py-3 text-xs leading-relaxed shadow-[2px_2px_0_#241f1c]", bg[tone])}>
+    <div className={cn("rounded-xl border px-3.5 py-3 text-xs leading-relaxed", bg[tone])}>
       <div className="flex gap-2.5">
         <Icon className="mt-0.5 h-4 w-4 shrink-0 opacity-70" />
         <div>

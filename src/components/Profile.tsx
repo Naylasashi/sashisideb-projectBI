@@ -138,7 +138,7 @@ export function ProfileFields({
       </div>
 
       {error && (
-        <p className="rounded border-2 border-ink-900 bg-burgundy-700/12 px-3 py-2 font-zine text-[10px] font-bold text-burgundy-700 shadow-[2px_2px_0_#241f1c]">
+        <p className="rounded-lg border border-burgundy-700/25 bg-burgundy-700/10 px-3 py-2 font-zine text-[10px] font-bold text-burgundy-700">
           {error}
         </p>
       )}

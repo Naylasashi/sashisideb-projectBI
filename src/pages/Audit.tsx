@@ -10,14 +10,12 @@ import {
   RotateCcw,
   ShieldCheck,
   Smartphone,
-  Trash2,
   Wallet,
 } from "lucide-react";
 import { useStore } from "../lib/store";
 import type { AkunId } from "../types";
 import { METODE_AKUN } from "../types";
 import {
-  bulanAsliPertama,
   bulanReferensi,
   duplicateKey,
   endOfMonth,
@@ -48,24 +46,22 @@ function sumArus(
 }
 
 export function Audit() {
-  const { state, month, removeTrx, resetData, exportJson } = useStore();
+  const { state, month, resetData, exportJson } = useStore();
 
-  const asOf = month ? endOfMonth(month) : "";
-  const awalAsli = bulanAsliPertama(state.trx);
-  const rows = useMemo(
-    () =>
-      state.trx.filter((t) => {
-        if (asOf && t.tanggal > asOf) return false;
-        if (t.sumber === "pendukung" && awalAsli && t.tanggal.slice(0, 7) < awalAsli) return false;
-        return true;
-      }),
-    [state.trx, asOf, awalAsli],
-  );
-
-  const asOfLabel = asOf ? dateLabel(asOf) : "—";
   const referensiBulan = bulanReferensi(state.trx);
   const acuanAsOf = referensiBulan ? endOfMonth(referensiBulan) : "";
   const acuanLabel = acuanAsOf ? dateLabel(acuanAsOf) : "—";
+  // Audit selalu diukur pada bulan acuan (bulan dengan saldo terkonfirmasi),
+  // sehingga hasil rekonsiliasi konsisten di bulan mana pun yang dipilih.
+  const rows = useMemo(
+    () =>
+      state.trx.filter((t) => {
+        if (t.sumber === "pendukung") return false;
+        if (acuanAsOf && t.tanggal > acuanAsOf) return false;
+        return true;
+      }),
+    [state.trx, acuanAsOf],
+  );
 
   const perAkun = useMemo(() => {
     const ids: AkunId[] = ["mandiri", "gopay", "seabank"];
@@ -76,8 +72,7 @@ export function Audit() {
       const masuk = mutasiAcuan.filter((t) => t.tipe === "Masuk").reduce((a, t) => a + t.nominal, 0);
       const keluar = mutasiAcuan.filter((t) => t.tipe === "Keluar").reduce((a, t) => a + t.nominal, 0);
       const saldoAwal = akun?.saldoAwal ?? 0;
-      const hitungAsOf = saldoAkun(state, id, asOf || "9999-12-31");
-      const hitung = saldoAkun(state, id, acuanAsOf || asOf || "9999-12-31");
+      const hitung = saldoAkun(state, id, acuanAsOf || "9999-12-31");
       const acuan = akun?.saldoAcuan;
       return {
         id,
@@ -86,13 +81,13 @@ export function Audit() {
         masuk,
         keluar,
         hitung,
-        hitungAsOf,
+        hitungAsOf: hitung,
         acuan,
         selisih: acuan === undefined ? null : hitung - acuan,
         baris: mutasiAcuan.length,
       };
     });
-  }, [state, rows, asOf, acuanAsOf]);
+  }, [state, rows, acuanAsOf]);
 
   const totals = useMemo(() => {
     const saldoAwal = perAkun.reduce((a, x) => a + x.saldoAwal, 0);
@@ -131,14 +126,22 @@ export function Audit() {
   }, [rows, totals.delta]);
 
   const duplicates = useMemo(() => findDuplicates(state.trx), [state.trx]);
-  const adjustments = useMemo(
+  const monthCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const t of state.trx) {
+      const key = t.tanggal.slice(0, 7);
+      map[key] = (map[key] ?? 0) + 1;
+    }
+    return map;
+  }, [state.trx]);
+  const monthCountLabel = useMemo(
     () =>
-      state.trx
-        .filter((t) => t.arus === "Penyesuaian Rekonsiliasi")
-        .sort((a, b) => a.tanggal.localeCompare(b.tanggal)),
-    [state.trx],
+      Object.entries(monthCounts)
+        .sort((a, b) => a[0].localeCompare(b[0]))
+        .map(([m, c]) => `${monthLabel(m)} ${c}`)
+        .join(" · "),
+    [monthCounts],
   );
-  const seedCount = state.trx.filter((t) => t.sumber === "seed").length;
 
   return (
     <div className="page-enter space-y-4">
@@ -151,7 +154,8 @@ export function Audit() {
             Kualitas data &amp; kecocokan saldo
           </h2>
           <p className="mt-0.5 text-xs text-slate-500">
-            Per {asOfLabel} · {state.trx.length} baris total · {month ? monthLabel(month) : "—"}
+            Acuan {acuanLabel} · {state.trx.length} baris total · bulan{" "}
+            {month ? monthLabel(month) : "—"}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -177,20 +181,13 @@ export function Audit() {
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         <StatCard
-          label="Baris Transaksi"
+          label="Total Transaksi"
           value={String(state.trx.length)}
-          sub={`${seedCount} dari PDF · ${state.trx.length - seedCount} ditambahkan`}
+          sub={monthCountLabel}
           icon={Database}
           tone="slate"
-        />
-        <StatCard
-          label="Baris Penyesuaian"
-          value={String(adjustments.length)}
-          sub="Memengaruhi saldo, bukan pemasukan/pengeluaran"
-          icon={Wallet}
-          tone="violet"
         />
         <StatCard
           label="Duplikat Terdeteksi"
@@ -309,8 +306,6 @@ export function Audit() {
         <p className="mt-2 text-[10px] leading-relaxed text-slate-400">
           Saldo GoPay tidak memiliki fitur saldo awal pada sumber, sehingga dihitung dari mutasi dan
           bersifat estimasi. Saldo Mandiri dan SeaBank mengikuti angka yang dikonfirmasi pengguna.
-          Acuan dibandingkan pada {acuanLabel}, sehingga September dan November tidak memengaruhi
-          pemeriksaan ini.
         </p>
       </Card>
 
@@ -328,7 +323,12 @@ export function Audit() {
               ["Transfer internal (masuk − keluar)", identity.transferIn - identity.transferOut, "text-slate-700"],
               ["Dana titipan (masuk − keluar)", identity.titipanIn - identity.titipanOut, "text-amber-700"],
               ["Penyesuaian (masuk − keluar)", identity.adjIn - identity.adjOut, "text-violet-700"],
-            ].map(([label, value, tone]) => (
+            ]
+              .filter(
+                ([label, value]) =>
+                  label !== "Penyesuaian (masuk − keluar)" || Number(value) !== 0,
+              )
+              .map(([label, value, tone]) => (
               <div
                 key={String(label)}
                 className="flex items-center justify-between gap-3 border-b border-slate-100 pb-1.5"
@@ -388,11 +388,6 @@ export function Audit() {
                 " Semua transfer internal berpasangan."
               )}
             </InfoNote>
-            <InfoNote tone="sky" icon={Info} title="Baris penyesuaian rekonsiliasi">
-              Ada {adjustments.length} baris bertanggal akhir bulan dengan arus{" "}
-              <strong>Penyesuaian Rekonsiliasi</strong>. Baris ini membuat saldo cocok dengan
-              rekening, tetapi tidak masuk KPI pemasukan/pengeluaran maupun grafik kategori.
-            </InfoNote>
             <InfoNote tone="slate" icon={FileText} title="Sumber data">
               65 transaksi berasal dari <strong>keuangan-oktober.pdf</strong>; satu setoran tunai
               Rp600.000 dipecah menjadi Rp400.000 dana titipan dan Rp200.000 uang jajan. Data
@@ -406,75 +401,6 @@ export function Audit() {
           </div>
         </Card>
       </div>
-
-      <Card className="p-4 sm:p-5">
-        <SectionHeader
-          icon={Wallet}
-          title="Baris penyesuaian rekonsiliasi"
-          desc="Dapat dihapus jika kamu menemukan data transaksi aslinya."
-          action={<Badge tone="violet">{adjustments.length} baris</Badge>}
-        />
-        <div className="scroll-thin mt-4 overflow-x-auto rounded-xl border border-slate-100">
-          <table className="w-full min-w-[620px] text-left text-[12.5px]">
-            <thead className="bg-slate-50 text-[10px] uppercase tracking-wider text-slate-400">
-              <tr>
-                <th className="px-3 py-2.5 font-semibold">Tanggal</th>
-                <th className="px-3 py-2.5 font-semibold">Metode</th>
-                <th className="px-3 py-2.5 font-semibold">Keterangan</th>
-                <th className="px-3 py-2.5 font-semibold">Tipe</th>
-                <th className="px-3 py-2.5 text-right font-semibold">Nominal</th>
-                <th className="w-10 px-2 py-2.5" />
-              </tr>
-            </thead>
-            <tbody>
-              {adjustments.length === 0 && (
-                <tr>
-                  <td colSpan={6} className="px-3 py-6 text-center text-xs text-slate-400">
-                    Tidak ada baris penyesuaian.
-                  </td>
-                </tr>
-              )}
-              {adjustments.map((t) => (
-                <tr key={t.id} className="border-t border-slate-100 hover:bg-slate-50/70">
-                  <td className="whitespace-nowrap px-3 py-2.5 text-slate-500">
-                    {dateLabel(t.tanggal)}
-                  </td>
-                  <td className="px-3 py-2.5 text-slate-600">{t.metode}</td>
-                  <td className="px-3 py-2.5 text-slate-600">{t.keterangan}</td>
-                  <td className="px-3 py-2.5">
-                    <Badge tone={t.tipe === "Masuk" ? "emerald" : "rose"}>{t.tipe}</Badge>
-                  </td>
-                  <td
-                    className={cn(
-                      "num px-3 py-2.5 text-right font-semibold",
-                      t.tipe === "Masuk" ? "text-emerald-600" : "text-rose-600",
-                    )}
-                  >
-                    {t.tipe === "Masuk" ? "+" : "−"}
-                    {rupiah(t.nominal)}
-                  </td>
-                  <td className="px-2 py-2.5">
-                    <button
-                      onClick={() => {
-                        if (
-                          window.confirm(
-                            "Hapus baris penyesuaian ini? Saldo akun akan berubah dan mungkin tidak cocok lagi dengan rekening.",
-                          )
-                        )
-                          removeTrx(t.id);
-                      }}
-                      className="grid h-7 w-7 place-items-center rounded-lg text-slate-300 hover:bg-rose-50 hover:text-rose-500"
-                      aria-label="Hapus penyesuaian"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
 
       <Card className="p-4 sm:p-5">
         <SectionHeader
