@@ -1145,7 +1145,7 @@ const transferInternal: Trx[] = [
 ];
 
 export const seedState: AppState = {
-  version: 4,
+  version: 5,
   akun: [
     {
       id: "mandiri",

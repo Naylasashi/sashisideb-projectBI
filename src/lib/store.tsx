@@ -68,9 +68,16 @@ function loadState(): AppState {
             ...clone(seedState.trx.filter((t) => t.arus === "Transfer Internal")),
           ].sort((a, b) => a.tanggal.localeCompare(b.tanggal))
         : migratedTrx;
+    // Migrasi v5: Desember 2026 belum menjadi bagian arsip. Baris Desember
+    // sisa uji (manual/impor/seed lama) dibuang agar dashboard tidak membuka
+    // bulan Desember dan prediksi tetap diarahkan ke Desember 2026.
+    const cleanedTrx =
+      parsedVersion < 5
+        ? normalizedTrx.filter((t) => !t.tanggal.startsWith("2026-12"))
+        : normalizedTrx;
     const base: AppState = {
       version: Math.max(parsedVersion, seedState.version),
-      trx: normalizedTrx,
+      trx: cleanedTrx,
       // Akun tidak diedit lewat UI; jika migrasi adj lama terjadi, pakai acuan seed terbaru.
       akun:
         parsedVersion < 4 || hadAdj || !parsed.akun.length

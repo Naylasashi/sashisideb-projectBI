@@ -149,8 +149,10 @@ tidak menambah saldo.
 
 State lama di `localStorage` dimigrasikan otomatis: transfer internal lama yang tidak
 berpasangan diganti dengan transfer berpasangan, saldo acuan akun diselaraskan, data
-September dilengkapi per bulan bila belum ada, baris pendukung Desember lama dibuang,
-dan baris penyesuaian rekonsiliasi bawaan seed (`adj-*`) dihapus. Alokasi contoh
+September dilengkapi per bulan bila belum ada, baris Desember 2026 sisa uji
+(manual/impor/seed lama) dibuang agar dashboard tidak membuka Desember dan target
+prediksi tetap Desember 2026, dan baris penyesuaian rekonsiliasi bawaan seed
+(`adj-*`) dihapus. Alokasi contoh
 `alok-001` juga dibuang, lalu target tabungan bawaan diisi alokasi Rp300.000 tanpa
 catatan. Transaksi manual atau impor tetap dipertahankan. Kunci penyimpanan tetap
 `pfd.state.v3`; konfigurasi Optimasi disimpan di `state.optimize`.
