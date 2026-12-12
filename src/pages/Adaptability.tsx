@@ -36,6 +36,24 @@ const ADAPTIVE_COLOR: Record<string, string> = {
   rose: "#7b2434",
 };
 
+/**
+ * Membagi 100% ke beberapa pos dengan satu angka desimal. Sisa pembulatan
+ * diberikan ke pos dengan pecahan terbesar agar total selalu tepat 100%.
+ */
+function sharePcts(values: number[], total: number): number[] {
+  if (total <= 0) return values.map(() => 0);
+  const raw = values.map((value) => (value / total) * 1000);
+  const parts = raw.map((value) => Math.floor(value));
+  let remainder = 1000 - parts.reduce((acc, value) => acc + value, 0);
+  const order = raw
+    .map((value, index) => ({ index, fraction: value - Math.floor(value) }))
+    .sort((a, b) => b.fraction - a.fraction || a.index - b.index);
+  for (let i = 0; remainder > 0; i += 1, remainder -= 1) {
+    parts[order[i % order.length].index] += 1;
+  }
+  return parts.map((value) => value / 10);
+}
+
 export function Adaptability() {
   const { state, month } = useStore();
   const config = state.optimize ?? DEFAULT_OPTIMIZE_CONFIG;
@@ -74,11 +92,61 @@ export function Adaptability() {
   const shockValue = Math.round(adaptive.shock);
   const wantsUsed = adaptive.steps.find((s) => s.id === "wants")?.amount ?? 0;
   const savingsUsed = adaptive.steps.find((s) => s.id === "savings")?.amount ?? 0;
-  const adaptedExpense = Math.max(0, baseExpense + shockValue - wantsUsed);
-  const adaptedSavings = baseIncome - adaptedExpense;
+  const needsValue = Math.round(result.needsTotal);
+  // Sisa anggaran keinginan setelah potongan optimasi, lalu sebagian bisa
+  // dialihkan untuk menutup biaya tak terduga.
+  const wantsValue = Math.max(0, baseExpense - needsValue);
+  const wantsRemaining = Math.max(0, wantsValue - wantsUsed);
+  // Tabungan menjadi penyeimbang: pemasukan = kebutuhan + keinginan +
+  // biaya tak terduga + tabungan. Defisit muncul sebagai tabungan negatif.
+  const adaptedSavings = baseIncome - needsValue - wantsRemaining - shockValue;
+  const adaptedExpense = baseIncome - adaptedSavings;
   const adaptedRatio = baseIncome > 0 ? (adaptedExpense / baseIncome) * 100 : 0;
   const estimatedBalance = saldo - shockValue;
   const targetAfter = Math.max(0, Math.round(result.targetSavings) - savingsUsed);
+
+  const allocation = [
+    {
+      id: "needs",
+      label: "Kebutuhan pokok",
+      amount: needsValue,
+      color: ADAPTIVE_COLOR.emerald,
+      note: "Dikunci, tidak dipotong.",
+    },
+    {
+      id: "wants",
+      label: "Keinginan tersisa",
+      amount: wantsRemaining,
+      color: ADAPTIVE_COLOR.amber,
+      note:
+        wantsUsed > 0
+          ? `${rupiah(wantsUsed)} dialihkan ke biaya tak terduga.`
+          : "Setelah potongan optimasi.",
+    },
+    {
+      id: "shock",
+      label: "Pengeluaran tak terduga",
+      amount: shockValue,
+      color: ADAPTIVE_COLOR.rose,
+      note: "Pos biaya yang diisi pada skenario ini.",
+    },
+    {
+      id: "savings",
+      label: "Tabungan bersih",
+      amount: adaptedSavings,
+      color: ADAPTIVE_COLOR.violet,
+      note:
+        adaptedSavings < 0
+          ? `Defisit ${rupiah(Math.abs(adaptedSavings))}; perlu tambahan dana.`
+          : adaptedSavings < Math.round(result.targetSavings)
+            ? `Di bawah target ${rupiah(result.targetSavings)}.`
+            : `Memenuhi target ${rupiah(result.targetSavings)}.`,
+    },
+  ];
+  const allocationPcts = sharePcts(
+    allocation.map((row) => row.amount),
+    baseIncome,
+  );
 
   const beforeAfter: {
     label: string;
@@ -420,7 +488,7 @@ export function Adaptability() {
           <SectionHeader
             icon={Scale}
             title="Preview Adaptasi Optimasi"
-            desc="Perbandingan rencana sebelum dan sesudah biaya tak terduga."
+            desc="Pembagian persentase anggaran setelah biaya tak terduga ditutup, lalu perbandingan nominal sebelum–sesudah."
             action={
               <Badge tone={adaptive.uncovered === 0 ? "emerald" : "rose"}>
                 {adaptive.uncovered === 0 ? "Tertutup" : "Sebagian tertutup"}
@@ -428,7 +496,103 @@ export function Adaptability() {
             }
           />
 
-          <div className="mt-4 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+          <div className="mt-4 rounded-xl border border-ink-900/10 bg-paper-50 p-3.5 sm:p-4">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p className="font-zine text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                  Pembagian anggaran optimasi
+                </p>
+                <p className="mt-0.5 max-w-xl text-[11.5px] leading-relaxed text-slate-500">
+                  Persentase dari pemasukan {rupiah(baseIncome)}. Anggaran optimasi
+                  membagi pemasukan ke kebutuhan pokok, keinginan, biaya tak terduga,
+                  dan tabungan; biaya tak terduga dihitung sebagai pos tersendiri.
+                </p>
+              </div>
+              <Badge
+                tone={
+                  baseIncome <= 0
+                    ? "slate"
+                    : adaptedSavings >= 0
+                      ? "emerald"
+                      : "rose"
+                }
+              >
+                {baseIncome <= 0
+                  ? "Tanpa pemasukan"
+                  : adaptedSavings >= 0
+                    ? "Total 100%"
+                    : "Defisit"}
+              </Badge>
+            </div>
+
+            <div className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              {allocation.map((row, index) => {
+                const pct = allocationPcts[index] ?? 0;
+                const negative = row.amount < 0;
+                return (
+                  <div
+                    key={row.id}
+                    className="rounded-lg border border-ink-900/10 bg-bone-100/50 p-2.5"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="text-[11px] font-semibold text-ink-900">
+                        {row.label}
+                      </span>
+                      <span
+                        className={cn(
+                          "num text-sm font-bold",
+                          negative ? "text-burgundy-700" : "text-ink-900",
+                        )}
+                      >
+                        {percent(pct, 1)}
+                      </span>
+                    </div>
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-bone-200">
+                      <div
+                        className="h-full rounded-full"
+                        style={{
+                          width: `${Math.min(100, Math.abs(pct))}%`,
+                          backgroundColor: negative
+                            ? ADAPTIVE_COLOR.rose
+                            : row.color,
+                        }}
+                      />
+                    </div>
+                    <div className="mt-1 flex items-start justify-between gap-2">
+                      <span className="text-[9.5px] leading-tight text-slate-500">
+                        {row.note}
+                      </span>
+                      <span
+                        className={cn(
+                          "num shrink-0 text-[10.5px] font-semibold",
+                          negative ? "text-burgundy-700" : "text-slate-700",
+                        )}
+                      >
+                        {rupiah(row.amount)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <p className="mt-2 text-[9.5px] leading-relaxed text-slate-400">
+              Total keempat pos = 100% dari pemasukan.{" "}
+              {adaptedSavings < 0
+                ? `Defisit ${rupiah(
+                    Math.abs(adaptedSavings),
+                  )} berarti biaya tak terduga belum tertutup penuh dari dana yang tersedia.`
+                : "Tabungan menyesuaikan setelah biaya tak terduga ditutup."}
+            </p>
+          </div>
+
+          <div className="mt-5">
+            <p className="font-zine text-[10px] font-bold uppercase tracking-[0.1em] text-slate-500">
+              Perbandingan sebelum–sesudah
+            </p>
+          </div>
+
+          <div className="mt-2 grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
             <div className="overflow-hidden rounded-xl border border-ink-900/10">
               <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 bg-bone-100/70 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.1em] text-slate-500">
                 <span>Pos</span>
